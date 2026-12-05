@@ -531,3 +531,42 @@ zenoh-shm QNX port (`zenoh-shm-qnx.patch`): use the unix backend; external lockf
 ## 2026-12-05 — runtime failure: SCHED_OTHER priority 0 (`batch14`)
 
 QNX rejects SCHED_OTHER at priority 0. Added `kNormalPriority` (10 on QNX, 0 elsewhere) in `thread_options.h`; used by `SetNormalPriorityAndScheduler`, the SCHED_OTHER default in `SetSchedule`, and `realtime_log_sink.cc` (would have hit LOG(FATAL)). Build passed; awaiting developer run. Other build and docs entries still refer to `batch13` for the first successful link.
+
+## 2026-12-05 — M15: loopback joint command/state integration test failure
+
+Velocity {100,-200,350}, expected 0. The OMTS milestone moved `GetControlPeriod()` outside the clock-driver branch (finite-difference velocity when ICON drives the clock); this test kept the old zero expectation and was not rerun. Not caused by the 2026-12-05 changes. Test now expects `first[i] / 0.01`; rebuilt, awaiting developer rerun.
+
+## 2026-12-05: real-time mode, QNX CPU pinning (BUILD PASSED - NOT RUNTIME TESTED)
+
+- Cause (from SDK headers and code): `SetAffinity` passed a `_thread_runmask`
+  struct to `_NTO_TCTL_RUNMASK`, which takes the mask value itself, and ignored
+  ENOTSUP. The struct belongs to `_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT`.
+- Fix: use that command with runmask + inherit mask; report all errors; reject
+  CPU indexes the target does not have.
+- New: `//tests/qnx_workflow:qnx_thread_scheduling_test`; configs
+  `scripts/qnx_{icon_loopback,loopback_module}_rt.textproto` (CPU 1).
+- Cross-build of test, ICON runtime and loopback module passed.
+  Artifacts: `build/m16-realtime/`. Target results pending.
+
+## 2026-12-05: real-time run 1 FAILED, `Failed to set CPU affinity (errno 48)`
+
+Developer run: module went to kInitFailed, ICON reported the module unavailable;
+all threads stayed at priority 10r, runmask 0x3. Scheduling test not reported.
+Cause: QNX 8 runmask commands act only on the calling thread (QNX ThreadCtl
+docs; ENOTSUP detail from a summarized fetch). `CreateThread` pinned the child
+from the parent. Fix: on QNX the new thread applies its own affinity before
+running and returns the status to the creator; `SetThreadOptions` with a CPU
+set on another thread now fails explicitly. Cross-build passed; run 2 pending.
+
+Run 2 (developer): PASSED. See `test-results/m16_realtime_manual_20261205.log`.
+
+## 2026-12-05: independent review of the pinning fix, and follow-up fixes
+
+qnx-code-reviewer: no critical defects. Fixed: unconditional QNX includes in
+`thread_utils.cc` (high); name/priority now set before waiting for the new thread
+to pin itself (medium); affinity error names the CPU set; log moved to creator.
+QNX cross-build passed; artifacts `build/m17-review-fixes/`. NOT RUNTIME TESTED
+(M16 target results apply to the pre-review binaries). Linux build not verified.
+Open: children of pinned threads inherit the RT core (check UR/KUKA modules when
+built); multi-CPU sets must match a cluster; scheduling test gaps (runmask
+readback, inheritance, foreign-thread rejection, loaded target CPU).

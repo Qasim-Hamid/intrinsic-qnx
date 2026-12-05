@@ -23,6 +23,7 @@
 | Milestone 12 full Session test | MANUALLY TESTED - PASSED (human-provided) | Human-provided QNX target output reported 72/72 tests passed across 6 suites, with 1 disabled test. The controlled runner remains blocked by target storage/deployment failure; this status relies on the supplied target output. |
 | Production `//tests/qnx_workflow:qnx_icon_runtime` (full ICON runtime) | MANUALLY TESTED - PASSED (standalone startup only) | Developer run on QNX 2026-12-05 (`batch14` binary): main loop started, gRPC listening on 8128; non-realtime, no hardware modules or parts. Ctrl+C shutdown reported main loop exit status OK. Client RPCs, hardware connection and realtime mode not yet tested. Log: `test-results/qnx_icon_runtime_manual_startup_20261205.log`. |
 | Milestone 14 ICON runtime + loopback hardware module | MANUALLY TESTED - PASSED | Developer run 2026-12-05 on 192.168.122.63: two processes over shared memory, motion enabled for ~32 s without faults, clean shutdown. Non-realtime; no arm part (command interface ignored via opt-in test setting); timing not measured. |
+| Milestone 15 regression of earlier milestone tests | MANUALLY TESTED - PASSED | Developer run 2026-12-05: 15/15 binaries, 180 tests. First pass failed one stale velocity expectation (test fixed). Log: `test-results/m15_regression_manual_20261205.log`. |
 
 ## Latest segment-header investigation
 
@@ -59,3 +60,14 @@ BUILD PASSED - NOT RUNTIME TESTED
 ```
 
 No QNX binary was executed or deployed for `segment_header`. The human developer remains responsible for target testing.
+
+## Milestone 16: real-time mode, ICON + loopback module (2026-12-05)
+
+Status: MANUALLY TESTED - PASSED (developer-run, QNX x86-64 VM, 2 CPUs).
+Scheduling test 4/4; real-time threads SCHED_FIFO 40/45 pinned to CPU 1; about
+152 s run at 100 Hz; minimum headroom 8982 us of 10000 us at cycle 10000; page
+fault counts 0; clean shutdown. Not covered: wake-up jitter, load, joint motion,
+malloc guard (disabled), client RPCs.
+Evidence: `test-results/m16_realtime_manual_20261205.log`.
+
+Review follow-up (M17): BUILD PASSED - NOT RUNTIME TESTED (`build/m17-review-fixes/`).

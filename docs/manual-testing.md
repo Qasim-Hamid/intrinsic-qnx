@@ -328,3 +328,29 @@ ICON connected to `loopback_module` and received 29 shared-memory descriptors ov
 ### M14 run 2 results (developer, 2026-12-05) — MANUALLY TESTED - PASSED
 
 ICON + loopback module: shared-memory connection, prepare/activate/auto-enable motion (20 ms), about 32 s with motion enabled and no fault messages, clean shutdown of both (ICON exit status OK, module code 0). Scope: non-realtime, no robot part, commands ignored, cycle timing not measured. Log: `test-results/qnx_icon_loopback_manual_20261205.log`.
+
+## M15 — regression run of earlier milestone tests with rebuilt binaries (pending developer run)
+
+Bundle `build/m15-regression.tar.gz` (15 stripped test binaries from commit 207d8a26 plus `run_tests.sh`; 102 MiB compressed, 357 MiB unpacked). On the target: unpack, run `./m15-regression/run_tests.sh`, report `summary.txt` and the logs of any failure.
+
+### M15 results (developer, 2026-12-05): 14/15 binaries passed (179 tests); 1 FAILED
+
+`loopback_joint_command_state_integration_test` exited 1 (cause not yet analysed; it passed in its earlier milestone run). Log: `test-results/m15_regression_manual_20261205.log`.
+
+### M15 rerun (developer, 2026-12-05) — MANUALLY TESTED - PASSED
+
+Corrected `loopback_joint_command_state_integration_test` passed (1/1). Overall 15/15 binaries, 180 tests, on QNX 192.168.122.63. The change after commit 207d8a26 is test-only.
+
+## Milestone 16: real-time mode, ICON + loopback module (2026-12-05)
+
+Status: MANUALLY TESTED - PASSED (developer-run, QNX x86-64 VM, 2 CPUs).
+Scheduling test 4/4; real-time threads SCHED_FIFO 40/45 pinned to CPU 1; about
+152 s run at 100 Hz; minimum headroom 8982 us of 10000 us at cycle 10000; page
+fault counts 0; clean shutdown. Not covered: wake-up jitter, load, joint motion,
+malloc guard (disabled), client RPCs.
+Evidence: `test-results/m16_realtime_manual_20261205.log`.
+
+Procedure: copy `build/m16-realtime/` to the target, set
+`LD_LIBRARY_PATH=$PWD/lib`, run `qnx_thread_scheduling_test.stripped`, then
+`loopback_hardware_module_main.stripped --module_config_file=qnx_loopback_module_rt.textproto --realtime=true --logger_connection_timeout=0s --grpc_server_port=50051`
+and `qnx_icon_runtime.stripped --config_pbtxt_file=qnx_icon_loopback_rt.textproto --use_runtime_asset_fallback=false --icon_server_port=8128`.

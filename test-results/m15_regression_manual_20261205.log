@@ -1,0 +1,21 @@
+Developer-provided output of build/m15-regression/run_tests.sh on QNX 192.168.122.63, 2026-12-05 (binaries from commit 207d8a26).
+PASS axis_angle_kinematics_test 1
+PASS binary_futex_process_test 3
+PASS binary_futex_test 5
+PASS hardware_interface_boundary_test 5
+PASS hardware_module_proxy_process_test 2
+PASS loopback_hardware_module_test 1
+FAIL(rc=1) loopback_joint_command_state_integration_test 0 passed
+PASS omts_shaped_joint_trajectory_test 1
+PASS operational_status_test 19
+PASS qnx_workflow_smoke_test 3
+PASS rtcl_controller_fake_session_test 60
+PASS session_test 72
+PASS shared_memory_lockstep_test 4
+PASS shared_memory_manager_test 2
+PASS icon_in_process_runtime_smoke 1
+Total: 14 of 15 binaries passed (179 tests).
+
+Rerun after test-expectation fix (developer-provided):
+PASS loopback_joint_command_state_integration_test 1
+Final: 15 of 15 binaries passed (180 tests). The other 14 were not rerun; their binaries are unchanged.

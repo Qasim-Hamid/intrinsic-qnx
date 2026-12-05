@@ -1,0 +1,290 @@
+From efe66e02c28266a1fe34fd52d9a91a530cbcafed Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sat, 5 Dec 2026 17:10:47 -0500
+Subject: [PATCH] Fix CPU affinity on QNX and add a thread scheduling test
+
+QNX only lets a thread change its own runmask, so new threads now apply
+their affinity themselves and report the result to the creator. The old
+code used the wrong ThreadCtl command and ignored the failure. QNX-only
+headers are now guarded.
+
+Also update the stale velocity expectation in the loopback integration test.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ ...ck_joint_command_state_integration_test.cc |  6 +-
+ .../intrinsic/util/thread/thread_utils.cc     | 79 ++++++++++++++-----
+ tests/qnx_workflow/BUILD                      | 12 +++
+ .../qnx_thread_scheduling_test.cc             | 78 ++++++++++++++++++
+ 4 files changed, 154 insertions(+), 21 deletions(-)
+ create mode 100644 tests/qnx_workflow/qnx_thread_scheduling_test.cc
+
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc
+index de498de5..1d5906f3 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc
+@@ -107,11 +107,11 @@ TEST(LoopbackJointCommandStateIntegrationTest, ReflectsRepeatedCommands) {
+   EXPECT_EQ(position.LastUpdatedCycle(), 0);
+ 
+   // The configured control period is used for velocity calculation even when
+-  // ICON owns the clock. The initial command matches the state, so velocity is
+-  // zero.
++  // ICON owns the clock. The state starts at zero, so the first velocity is the
++  // commanded position divided by the 10 ms period.
+   ASSERT_EQ(velocity->velocity()->size(), kDofs);
+   for (int i = 0; i < kDofs; ++i) {
+-    EXPECT_DOUBLE_EQ(velocity->velocity()->Get(i), 0.0);
++    EXPECT_DOUBLE_EQ(velocity->velocity()->Get(i), first[i] / 0.01);
+   }
+ 
+   // A command from the previous cycle must be rejected before it mutates any
+diff --git a/intrinsic_sdk/intrinsic/util/thread/thread_utils.cc b/intrinsic_sdk/intrinsic/util/thread/thread_utils.cc
+index cc90f8f3..e2556db2 100644
+--- a/intrinsic_sdk/intrinsic/util/thread/thread_utils.cc
++++ b/intrinsic_sdk/intrinsic/util/thread/thread_utils.cc
+@@ -18,13 +18,16 @@
+ #include <cstring>
+ #include <memory>
+ #include <string>
+-#include <sys/neutrino.h>
+-#include <sys/syspage.h>
+ #include <unistd.h>
+ #include <vector>
+ #include <thread>  // NOLINT(build/c++11)
+ #include <utility>
+ 
++#if defined(__QNXNTO__)
++#include <sys/neutrino.h>
++#include <sys/syspage.h>
++#endif
++
+ #include "absl/base/thread_annotations.h"
+ #include "absl/functional/any_invocable.h"
+ #include "absl/log/log.h"
+@@ -33,6 +36,7 @@
+ #include "absl/strings/str_join.h"
+ #include "absl/strings/string_view.h"
+ #include "absl/synchronization/mutex.h"
++#include "absl/synchronization/notification.h"
+ #include "intrinsic/icon/utils/log.h"
+ #include "intrinsic/icon/utils/malloc_guard.h"  
+ #include "intrinsic/icon/utils/realtime_guard.h"
+@@ -53,6 +57,15 @@ struct ThreadSetup {
+   State state ABSL_GUARDED_BY(mutex) = State::kInitializing;
+ };
+ 
++#if defined(__QNXNTO__)
++// Result of the setup a new thread has to do on itself. Owned by the creator,
++// which waits for `done`.
++struct SelfSetup {
++  absl::Notification done;
++  absl::Status status;
++};
++#endif
++
+ // A helper thread body which takes care that `f` is only executed when the
+ // thread is fully set up. In case of setup failure, the function `f` is not
+ // executed and the body returns immediately.
+@@ -195,32 +208,35 @@ absl::Status SetAffinity(const ThreadOptions& options,
+   if (options.GetCpuSet().empty()) return absl::OkStatus();
+   const int cpu_count = _syspage_ptr->num_cpu;
+   const int words = RMSK_SIZE(cpu_count);
+-  const size_t bytes = sizeof(_thread_runmask) +
+-                       static_cast<size_t>(words) * sizeof(unsigned);
+-  std::vector<unsigned> storage((bytes + sizeof(unsigned) - 1) /
+-                                 sizeof(unsigned));
++  // _thread_runmask is followed by runmask[words] and inherit_mask[words].
++  std::vector<unsigned> storage(1 + 2 * words, 0u);
+   auto* request = reinterpret_cast<_thread_runmask*>(storage.data());
+-  auto* mask = reinterpret_cast<unsigned*>(
+-      storage.data() + sizeof(_thread_runmask) / sizeof(unsigned));
+   request->size = words;
++  unsigned* runmask = storage.data() + 1;
++  unsigned* inherit_mask = runmask + words;
+   for (int cpu : options.GetCpuSet()) {
+     if (cpu < 0 || cpu >= cpu_count) {
+       return absl::InvalidArgumentError(absl::StrCat(
+           "Failed to set CPU affinity. CPU index out of range: ", cpu));
+     }
+-    RMSK_SET(cpu, mask);
++    RMSK_SET(cpu, runmask);
++    // Threads created by this thread stay on the same CPUs, as on Linux.
++    RMSK_SET(cpu, inherit_mask);
+   }
+-  if (ThreadCtlExt(getpid(), static_cast<int>(thread_handle),
+-                   _NTO_TCTL_RUNMASK, request) == -1) {
++  // QNX only lets a thread change its own runmask. CreateThreadFromInvocable
++  // therefore applies the affinity from inside the new thread.
++  if (!pthread_equal(thread_handle, pthread_self())) {
++    return absl::FailedPreconditionError(
++        "Failed to set CPU affinity: QNX only allows a thread to set its own.");
++  }
++  // The CPU set must match a cluster: by default one CPU, or all CPUs.
++  if (ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT, request) == -1) {
+     const int errnum = errno;
+-    if (errnum == ENOTSUP || errnum == EOPNOTSUPP) {
+-      LOG(WARNING) << "QNX does not support the requested CPU affinity; "
+-                      "continuing with realtime scheduling without affinity.";
+-      return absl::OkStatus();
+-    }
+     return absl::InternalError(absl::StrCat(
+-        "Failed to set CPU affinity (errno ", errnum, "): ",
+-        std::strerror(errnum)));
++        "Failed to set CPU affinity to {",
++        absl::StrJoin(options.GetCpuSet(), ", "), "} (errno ", errnum, "): ",
++        std::strerror(errnum),
++        ". The CPUs must match a cluster: by default one CPU, or all."));
+   }
+   return absl::OkStatus();
+ #elif !defined(_GNU_SOURCE)
+@@ -303,6 +319,32 @@ absl::StatusOr<Thread> CreateThreadFromInvocable(
+ 
+   auto thread_setup = std::make_unique<ThreadSetup>();
+   auto thread_setup_ptr = thread_setup.get();
++#if defined(__QNXNTO__)
++  SelfSetup self_setup;
++  auto call_thread_body_with_stop_token =
++      [f = std::move(f), options, thread_setup = std::move(thread_setup),
++       &self_setup](StopToken st) mutable {
++        self_setup.status = SetAffinity(options, pthread_self());
++        // `self_setup` must not be used after this.
++        self_setup.done.Notify();
++        ThreadBody(st, std::move(f), options, std::move(thread_setup));
++      };
++  Thread thread(std::move(call_thread_body_with_stop_token));
++  // Name and priority are set first: the new thread may need its priority to get
++  // CPU time on the requested CPU.
++  ThreadOptions creator_options = options;
++  creator_options.SetAffinity({});  // Applied by the thread itself.
++  absl::Status setup_status =
++      SetThreadOptions(creator_options, thread.native_handle());
++  // Always wait: the new thread writes to `self_setup`.
++  self_setup.done.WaitForNotification();
++  setup_status.Update(self_setup.status);
++  if (setup_status.ok() && !options.GetCpuSet().empty()) {
++    LOG(INFO) << "Set CPU affinity of thread "
++              << static_cast<int>(thread.native_handle()) << " to {"
++              << absl::StrJoin(options.GetCpuSet(), ", ") << "}.";
++  }
++#else
+   auto call_thread_body_with_stop_token =
+       [f = std::move(f), options,
+        thread_setup = std::move(thread_setup)](StopToken st) mutable {
+@@ -311,6 +353,7 @@ absl::StatusOr<Thread> CreateThreadFromInvocable(
+   Thread thread(std::move(call_thread_body_with_stop_token));
+   const absl::Status setup_status =
+       SetThreadOptions(options, thread.native_handle());
++#endif
+   {
+     // Communicate that we're no longer initializing.
+     absl::MutexLock lock(&thread_setup_ptr->mutex);
+diff --git a/tests/qnx_workflow/BUILD b/tests/qnx_workflow/BUILD
+index 72368f43..e3d0fc24 100644
+--- a/tests/qnx_workflow/BUILD
++++ b/tests/qnx_workflow/BUILD
+@@ -9,6 +9,18 @@ cc_test(
+     deps = ["@com_google_googletest//:gtest_main"],
+ )
+ 
++cc_test(
++    name = "qnx_thread_scheduling_test",
++    srcs = ["qnx_thread_scheduling_test.cc"],
++    target_compatible_with = ["@platforms//os:qnx"],
++    deps = [
++        "//intrinsic_sdk/intrinsic/util/thread",
++        "//intrinsic_sdk/intrinsic/util/thread:thread_options",
++        "//intrinsic_sdk/intrinsic/util/thread:thread_utils",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
++
+ cc_binary(
+     name = "qnx_realtime_privilege_probe",
+     srcs = ["qnx_realtime_privilege_probe.cc"],
+diff --git a/tests/qnx_workflow/qnx_thread_scheduling_test.cc b/tests/qnx_workflow/qnx_thread_scheduling_test.cc
+new file mode 100644
+index 00000000..f5cda54d
+--- /dev/null
++++ b/tests/qnx_workflow/qnx_thread_scheduling_test.cc
+@@ -0,0 +1,78 @@
++// Checks that ThreadOptions priorities and CPU affinity take effect on QNX.
++// Needs at least two CPUs and the privilege to use SCHED_FIFO (root).
++#include <pthread.h>
++#include <sched.h>
++#include <sys/neutrino.h>
++#include <sys/syspage.h>
++#include <time.h>
++
++#include <atomic>
++
++#include <gtest/gtest.h>
++
++#include "intrinsic/util/thread/thread_options.h"
++#include "intrinsic/util/thread/thread_utils.h"
++
++namespace {
++
++struct Observation {
++  std::atomic<int> wrong_cpu{0};
++  std::atomic<int> policy{-1};
++  std::atomic<int> priority{-1};
++};
++
++// Creates a thread with `options` and samples where and how it runs.
++void Observe(const intrinsic::ThreadOptions& options, int expected_cpu,
++             Observation& result) {
++  auto thread = intrinsic::CreateThread(options, [&result, expected_cpu]() {
++    sched_param param{};
++    int policy = 0;
++    if (pthread_getschedparam(pthread_self(), &policy, &param) == 0) {
++      result.policy = policy;
++      result.priority = param.sched_priority;
++    }
++    const timespec pause{0, 1000000};
++    for (int i = 0; i < 100; ++i) {
++      nanosleep(&pause, nullptr);
++      if (expected_cpu >= 0 &&
++          SchedGetCpuNum() != static_cast<unsigned>(expected_cpu)) {
++        ++result.wrong_cpu;
++      }
++    }
++  });
++  ASSERT_TRUE(thread.ok()) << thread.status();
++  thread->join();
++}
++
++class QnxThreadSchedulingTest : public ::testing::TestWithParam<int> {};
++
++TEST_P(QnxThreadSchedulingTest, RealtimeThreadStaysOnRequestedCpu) {
++  const int cpu = GetParam();
++  if (cpu >= _syspage_ptr->num_cpu) GTEST_SKIP() << "CPU not present";
++  intrinsic::ThreadOptions options;
++  options.SetRealtimeHighPriorityAndScheduler().SetAffinity({cpu});
++  Observation result;
++  Observe(options, cpu, result);
++  EXPECT_EQ(result.wrong_cpu, 0);
++  EXPECT_EQ(result.policy, SCHED_FIFO);
++  EXPECT_EQ(result.priority, intrinsic::kHighRealtimePriority);
++}
++
++INSTANTIATE_TEST_SUITE_P(Cpus, QnxThreadSchedulingTest, ::testing::Values(0, 1));
++
++TEST(QnxThreadSchedulingNormalTest, NormalThreadRunsAtNormalPriority) {
++  intrinsic::ThreadOptions options;
++  options.SetNormalPriorityAndScheduler();
++  Observation result;
++  Observe(options, -1, result);
++  EXPECT_EQ(result.policy, SCHED_OTHER);
++  EXPECT_EQ(result.priority, intrinsic::kNormalPriority);
++}
++
++TEST(QnxThreadSchedulingErrorTest, RejectsMissingCpu) {
++  intrinsic::ThreadOptions options;
++  options.SetAffinity({_syspage_ptr->num_cpu});
++  EXPECT_FALSE(intrinsic::CreateThread(options, []() {}).ok());
++}
++
++}  // namespace
+-- 
+2.34.1
+

@@ -1,0 +1,41 @@
+Milestone 16: real-time mode, developer-run on QNX (VM now 192.168.122.64), 2026-12-05.
+Excerpts transcribed from developer-pasted output.
+
+== qnx_thread_scheduling_test.stripped (a5bc3c1c…) ==
+[  OK ] NormalThreadRunsAtNormalPriority, RejectsMissingCpu,
+        RealtimeThreadStaysOnRequestedCpu/0, RealtimeThreadStaysOnRequestedCpu/1
+[  PASSED  ] 4 tests.
+
+== loopback_hardware_module_main.stripped (2984cb5d…) --realtime=true ==
+22:02:11 hardware_module_main_util.cc:208] Realtime cores are: 1
+22:02:11 thread_utils.cc:236] Set CPU affinity of thread 4,5,6,7,8 to {1}.
+22:02:11 Hardware Module Runtime started. gRPC server started on port 50051
+22:02:17.367 -> 17.409 kDeactivated -> kPreparing -> kPrepared -> kActivating -> kActivated -> kMotionEnabling -> kMotionEnabled
+22:02:17.409678 Motion Enabled
+
+== qnx_icon_runtime.stripped (f22c1317…), no --non_realtime ==
+22:02:16 Using realtime_core_override: 1
+22:02:16 Successfully connected to hardware module 'loopback_module'.
+22:02:17.250 W Failed to GetSafetyStatus ... DEADLINE_EXCEEDED (before main loop started)
+22:02:17.257 thread_utils.cc:236] Set CPU affinity of thread 16 to {1}.
+22:02:17.257 ICON main loop started.
+22:02:17.388 Activated hardware modules and entered RT mode.
+22:02:17.419 Request done for: loopback_module new state: kMotionEnabled Duration: 30 ms
+22:02:17.429 RealtimeStateManager is done without errors.
+
+== pidin, ICON (pid 925724) ==
+thread 16: prio 45f, NANOSLEEP, runmask 0x2, inherit 0x2
+thread 15: prio 10o; all others 10r; runmask 0x3
+
+== pidin, module (pid 921627) ==
+threads 4,5,6: prio 40f; threads 7,8: prio 45f; runmask 0x2, inherit 0x2
+other threads: 10r, runmask 0x3
+
+== cycle report (ICON) ==
+22:03:57.379638 main_loop.cc:415] cycle 10000: The minimum headroom is 8982 us since start. The period is 10000 us
+22:03:57.379745 main_loop.cc:423] PagefaultInfo [Abs Major|Abs Minor|Rel Major|Rel Minor] [0|0|0|0]
+
+== shutdown (run about 152 s after RT mode) ==
+ICON SIGINT 22:04:49: main loop exit status OK, modules deactivated, sessions closed.
+  One "Timed out reading from Part status queue" 1 s later (also seen non-realtime).
+Module: kDeactivating -> kDeactivated; SIGINT 22:04:57; shutdown complete with code 0.

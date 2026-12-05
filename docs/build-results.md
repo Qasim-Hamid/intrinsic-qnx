@@ -580,3 +580,7 @@ Target `//tests/qnx_workflow:qnx_icon_runtime`, log `/tmp/qnx_icon_build_batch13
 - Saved copy: `build/m13-runtime-output/` (unstripped 305 MiB, stripped 137 MiB, `lib/`, `SHA256SUMS`).
 - Link warnings: SDK `crtn.o` lacks `.note.GNU-stack`, and GNU_STACK is RWE (executable stack). Not yet addressed.
 - Incremental result: this was not verified by a from-scratch rebuild.
+
+## 2026-12-05 — earlier milestone targets against commit 207d8a26: BUILD PASSED - NOT RUNTIME TESTED
+
+29 targets (IPC futex/lockstep/shared memory, HAL, loopback, kinematics test, controller bridge, server libs, cc_client and session tests, `//tests/qnx_workflow:all` incl. the runtime) built for QNX x86-64. Incremental build, `--bazelrc=/dev/null`; the only uncommitted paths in `intrinsic-core` are not referenced by build files. AArch64, a from-scratch build and the default `.bazelrc` were not checked. Earlier runtime results apply to the earlier binaries, not these rebuilds.
