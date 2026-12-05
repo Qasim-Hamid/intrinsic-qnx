@@ -1,0 +1,5 @@
+QNX manifest test run
+Target: 192.168.122.63
+Manifest: /home/qachee/qnx-hackathon/intrinsic-qnx/tests/qnx-test-manifest.json
+Timeout: 120s
+Manifest SHA256: b557e5c438c268d06bdf66f30f5441fd65687e6451d643bac2d16ad8d4ae74a4

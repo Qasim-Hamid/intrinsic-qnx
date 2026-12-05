@@ -1,0 +1,17 @@
+Running main() from gmock_main.cc
+[==========] Running 60 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 60 tests from RtclControllerFakeSessionTest
+[ RUN      ] RtclControllerFakeSessionTest.GetPartGroup
+[       OK ] RtclControllerFakeSessionTest.GetPartGroup (7 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddActionWithoutExpectationIfStrict
+[       OK ] RtclControllerFakeSessionTest.CannotAddActionWithoutExpectationIfStrict (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddActionWithExpectationIfStrict
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796252433.771996       1 rtcl_controller_fake_session.cc:959] Activating next behavior for action with ID 1
+I0000 00:00:1796252433.772095       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+[       OK ] RtclControllerFakeSessionTest.CanAddActionWithExpectationIfStrict (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddMultipleActionsOutOfOrder
+I0000 00:00:1796252433.773514       1 rtcl_controller_fake_session.cc:959] Activating next behavior for action with ID 1
+I0000 00:00:1796252433.773556       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+Memory fault (core dumped) 

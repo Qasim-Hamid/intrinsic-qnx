@@ -1,0 +1,16 @@
+Running main() from gmock_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from LoopbackHardwareModuleTest
+[ RUN      ] LoopbackHardwareModuleTest.InitAdvertisesInterfacesAndActivates
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796191114.608799       1 loopback_hardware_module.cc:114] Configuring loopback module for 3 DOF
+I0000 00:00:1796191114.609679       1 loopback_hardware_module.cc:165] ICON is driving the loopback hardware module clock.
+I0000 00:00:1796191114.609720       1 loopback_hardware_module.cc:204] Activating loopback hardware module
+I0000 00:00:1796191114.609743       1 loopback_hardware_module.cc:210] Deactivating loopback hardware module
+[       OK ] LoopbackHardwareModuleTest.InitAdvertisesInterfacesAndActivates (1 ms)
+[----------] 1 test from LoopbackHardwareModuleTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 1 test.

@@ -1,0 +1,6 @@
+QNX manifest test run
+Target: 192.168.122.63
+Manifest: /home/qachee/qnx-hackathon/intrinsic-qnx/tests/qnx-test-manifest.json
+Timeout: 120s
+Manifest SHA256: cea82e6334cbd54f7d0a01943fe7160e667d75b148d64c94d27324d60fa8d60d
+scp: /tmp/intrinsic-qnx-tests/shared_memory_lockstep_test: No space left on device

@@ -1,0 +1,23 @@
+Running main() from gmock_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from OmtsShapedJointTrajectoryTest
+[ RUN      ] OmtsShapedJointTrajectoryTest.ReducedCommandReflectionDemoNotPlannerOrOmts
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796225937.644567       1 loopback_hardware_module.cc:114] Configuring loopback module for 3 DOF
+I0000 00:00:1796225937.645291       1 loopback_hardware_module.cc:167] ICON is driving the loopback hardware module clock.
+intrinsic_control/intrinsic/icon/hardware_modules/loopback/omts_shaped_joint_trajectory_test.cc:165: Failure
+Value of: stale_status.ok()
+  Actual: true
+Expected: false
+
+[  FAILED  ] OmtsShapedJointTrajectoryTest.ReducedCommandReflectionDemoNotPlannerOrOmts (1 ms)
+[----------] 1 test from OmtsShapedJointTrajectoryTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] OmtsShapedJointTrajectoryTest.ReducedCommandReflectionDemoNotPlannerOrOmts
+
+ 1 FAILED TEST

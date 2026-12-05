@@ -1,0 +1,5 @@
+# IconMainConfig connecting to the loopback module; rates must match.
+control_frequency_hz: 100
+hardware_module_read_write_timeout_seconds: 1
+disable_malloc_guard: true
+hardware_module_names: "loopback_module"

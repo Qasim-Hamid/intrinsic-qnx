@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "target": {
+    "host": "192.168.122.63",
+    "architecture": "x86_64"
+  },
+  "tests": [
+    {
+      "path": "build/m10-probe-output/execroot/_main/bazel-out/k8-opt/bin/tests/qnx_workflow/qnx_realtime_privilege_probe",
+      "remote_name": "qnx_realtime_privilege_probe",
+      "sha256": "7cbfd07d9cd0a194899b2e3dc799cc2dbfe8bc527939c072e561b5836335ea6b",
+      "mode": "json_probe",
+      "expected_status": {
+        "identity": ["PASS"],
+        "cpu_count": ["PASS"],
+        "sched_get": ["PASS"],
+        "sched_realtime_attempt": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
+        "qnx_runmask": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
+        "rlimit_memlock": ["PASS"],
+        "mlock": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
+        "munlock": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
+        "clock_monotonic": ["PASS"],
+        "malloc_guard": ["PASS", "EXPECTED_UNSUPPORTED"]
+      }
+    },
+    {
+      "path": "build/m8-ipc-output/execroot/_main/bazel-out/k8-opt/bin/intrinsic_control/intrinsic/icon/hal/hardware_module_proxy_process_test",
+      "remote_name": "hardware_module_proxy_process_test",
+      "sha256": "17670b4186e613b2b68b7e6c53591d8b2618230bcfcc71bfec6ddc8ebabad23c",
+      "mode": "gtest",
+      "expected_gtest_tests": 2
+    },
+    {
+      "path": "build/omts-demo-output/execroot/_main/bazel-out/k8-opt/bin/intrinsic_control/intrinsic/icon/hardware_modules/loopback/omts_shaped_joint_trajectory_test",
+      "remote_name": "omts_shaped_joint_trajectory_test",
+      "sha256": "583153b4642afc21a40b453912a0044cde678643bd138aad91ec1917aac53a31",
+      "mode": "gtest",
+      "expected_gtest_tests": 1
+    },
+    {
+      "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/cc_client/testing/rtcl_controller_fake_session_test",
+      "remote_name": "rtcl_controller_fake_session_test",
+      "sha256": "46fb8962d70046f341b3c5acd1abbf539417285d8363513aaceb616ec4100007",
+      "mode": "gtest",
+      "expected_gtest_tests": 60
+    },
+    {
+      "path": "intrinsic-core/bazel-bin/tests/qnx_workflow/icon_in_process_runtime_smoke",
+      "remote_name": "icon_in_process_runtime_smoke",
+      "sha256": "ca55df53c4f63b6739cd6b51e44f9892d96c1b2552508ace8960ede07abcf57b",
+      "mode": "gtest",
+      "expected_gtest_tests": 1
+    }
+  ]
+}

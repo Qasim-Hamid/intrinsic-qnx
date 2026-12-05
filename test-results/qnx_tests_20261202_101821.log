@@ -1,0 +1,6 @@
+QNX manifest test run
+Target: 192.168.122.63
+Manifest: /home/qachee/qnx-hackathon/intrinsic-qnx/tests/qnx-test-manifest.json
+Timeout: 120s
+Manifest SHA256: 768d7381c9cc399f02a45dd383a86f63b22ffeaa5f69ab1fb3e548802ffce37c
+root@192.168.122.63: Permission denied (publickey,keyboard-interactive).

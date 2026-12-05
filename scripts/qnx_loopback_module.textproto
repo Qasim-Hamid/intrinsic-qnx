@@ -1,0 +1,10 @@
+# HardwareModuleConfig for the loopback module; ICON drives the clock.
+name: "loopback_module"
+module_config {
+  [type.googleapis.com/intrinsic_proto.icon.LoopbackConfig] {
+    num_dof: 6
+    allow_unused_joint_position_command: true
+  }
+}
+control_frequency_hz: 100
+disable_malloc_guard: true

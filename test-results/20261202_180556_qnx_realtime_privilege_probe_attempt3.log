@@ -1,0 +1,10 @@
+{"probe":"identity","status":"PASS","sysname":"QNX","release":"8.0.0","machine":"x86pc","uid":0,"euid":0}
+{"probe":"cpu_count","status":"PASS","online":2}
+{"probe":"sched_get","status":"PASS","policy":"SCHED_RR","policy_number":2,"priority":10}
+{"probe":"sched_realtime_attempt","status":"PASS","result":"applied","policy":"SCHED_FIFO","priority":1}
+{"probe":"qnx_runmask","status":"EXPECTED_UNSUPPORTED","errno":22}
+{"probe":"rlimit_memlock","status":"PASS","soft":18446744073709551613,"hard":18446744073709551613}
+{"probe":"mlock","status":"PASS","bytes":4096}
+{"probe":"munlock","status":"PASS"}
+{"probe":"clock_monotonic","status":"PASS","resolution_ns":1000000,"sample_delta_ns":90}
+{"probe":"malloc_guard","status":"EXPECTED_UNSUPPORTED","initially_installed":false,"install_result":true,"active":false}

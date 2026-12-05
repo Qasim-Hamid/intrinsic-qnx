@@ -1,0 +1,23 @@
+Developer-provided console output (manual run on QNX, 2026-12-05). Excerpt of key lines.
+Command: ./qnx_icon_runtime.stripped --config_pbtxt_file=qnx_icon_smoke.textproto --use_runtime_asset_fallback=false --non_realtime --icon_server_port=8128
+I1205 20:20:49.986420 init_intrinsic.cc:67] ********* Process Begin *********
+I1205 20:20:49.988936 icon_main.cc:321] Address: 0.0.0.0:8128.
+I1205 20:20:49.989110 create_icon_main_loop.cc:246] Successfully initialized the ServiceCollection.
+I1205 20:20:50.493336 imw_zenoh_globals.cc:85] Created a zenoh session with libimw_zenoh version: 2.1.3
+I1205 20:20:50.493505 realtime_control_manager.cc:1405] Failed to load runtime settings ... Applying default settings.
+W1205 20:20:50.518557 part_collection.cc:268] Failed to GetSafetyStatus ... DEADLINE_EXCEEDED
+W1205 20:20:50.524164 jogging_service.cc:553] Failed to get ICON world service ... dummy jogging service.
+I1205 20:20:50.525136 realtime_control_manager.cc:228] Publishing part status to topic: /icon/robot/robot_status_throttle ... /icon/robot/robot_status
+I1205 20:20:50.526180 icon_main_loop_factory.cc:182] ICON main loop started.
+I1205 20:20:50.526198 main_loop.cc:240] Preparing hardware modules succeeded.
+I1205 20:20:50.526242 main_loop.cc:252] Activated hardware modules and entered RT mode.
+I1205 20:20:50.537003 grpc_envelope.cc:891] Started ICON Server listening on 0.0.0.0:8128
+
+Ctrl+C (developer-provided):
+I1205 20:21:48.016047 icon_main.cc:358] Received shutdown request, stopping ICON server
+I1205 20:21:48.017054 main_loop.cc:291] Icon main loop shutting down, exit status: OK
+I1205 20:21:48.017136 main_loop.cc:295] Deactivating hardware modules
+I1205 20:21:48.017193 realtime_control_manager.cc:503] RealtimeControlManager has shut down.
+E1205 20:21:49.008102 realtime_control_manager.cc:274] Timed out reading from Part status queue ... 1.001003591s
+I1205 20:21:49.009761 service.cc:399] Trying to cancel 0 grpc streams and close sessions.
+I1205 20:21:49.010001 service.cc:426] All sessions are closed.

@@ -1,0 +1,173 @@
+diff -ur mio-1.2.1/src/poll.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/poll.rs
+--- mio-1.2.1/src/poll.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/poll.rs	2026-12-04 22:56:14.270210375 -0500
+@@ -8,6 +8,7 @@
+         target_os = "haiku",
+         target_os = "hermit",
+         target_os = "hurd",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "solaris",
+         target_os = "vita",
+@@ -452,6 +453,7 @@
+         target_os = "haiku",
+         target_os = "hermit",
+         target_os = "hurd",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "solaris",
+         target_os = "vita",
+@@ -756,6 +758,7 @@
+         target_os = "fuchsia",
+         target_os = "hermit",
+         target_os = "hurd",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "solaris",
+         target_os = "vita",
+@@ -779,6 +782,7 @@
+         target_os = "fuchsia",
+         target_os = "hermit",
+         target_os = "hurd",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "solaris",
+         target_os = "vita",
+@@ -801,6 +805,7 @@
+             target_os = "espidf",
+             target_os = "hermit",
+             target_os = "hurd",
++        target_os = "qnx",
+             target_os = "nto",
+             target_os = "solaris",
+             target_os = "vita",
+diff -ur mio-1.2.1/src/sys/unix/mod.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/sys/unix/mod.rs
+--- mio-1.2.1/src/sys/unix/mod.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/sys/unix/mod.rs	2026-12-04 22:56:14.269210379 -0500
+@@ -46,6 +46,7 @@
+         target_os = "haiku",
+         target_os = "hermit",
+         target_os = "hurd",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "solaris",
+         target_os = "vita",
+@@ -99,6 +100,7 @@
+         target_os = "haiku",
+         target_os = "hurd",
+         target_os = "netbsd",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "openbsd",
+         target_os = "redox",
+@@ -150,6 +152,7 @@
+             target_os = "haiku",
+             target_os = "hurd",
+             target_os = "netbsd",
++        target_os = "qnx",
+             target_os = "nto",
+             target_os = "openbsd",
+             target_os = "redox",
+diff -ur mio-1.2.1/src/sys/unix/net.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/sys/unix/net.rs
+--- mio-1.2.1/src/sys/unix/net.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/sys/unix/net.rs	2026-12-04 22:57:28.342843254 -0500
+@@ -65,6 +65,7 @@
+         target_os = "watchos",
+         target_os = "espidf",
+         target_os = "vita",
++        target_os = "qnx",
+         target_os = "nto",
+     ))]
+     {
+@@ -134,6 +135,7 @@
+                     target_os = "espidf",
+                     target_os = "vita",
+                     target_os = "hermit",
++        target_os = "qnx",
+                     target_os = "nto",
+                 ))]
+                 sin_len: 0,
+@@ -169,6 +171,7 @@
+                     target_os = "watchos",
+                     target_os = "espidf",
+                     target_os = "vita",
++        target_os = "qnx",
+                     target_os = "nto",
+                     target_os = "hermit",
+                 ))]
+diff -ur mio-1.2.1/src/sys/unix/pipe.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/sys/unix/pipe.rs
+--- mio-1.2.1/src/sys/unix/pipe.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/sys/unix/pipe.rs	2026-12-04 22:56:14.270210375 -0500
+@@ -38,6 +38,7 @@
+         target_os = "visionos",
+         target_os = "watchos",
+         target_os = "espidf",
++        target_os = "qnx",
+         target_os = "nto",
+     ))]
+     unsafe {
+diff -ur mio-1.2.1/src/sys/unix/tcp.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/sys/unix/tcp.rs
+--- mio-1.2.1/src/sys/unix/tcp.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/sys/unix/tcp.rs	2026-12-04 22:56:14.269210379 -0500
+@@ -100,6 +100,7 @@
+         target_os = "espidf",
+         target_os = "vita",
+         target_os = "hermit",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "wasi",
+         target_os = "horizon",
+@@ -123,6 +124,7 @@
+                 target_os = "espidf",
+                 target_os = "vita",
+                 target_os = "hermit",
++        target_os = "qnx",
+                 target_os = "nto",
+             ))]
+             syscall!(fcntl(s.as_raw_fd(), libc::F_SETFL, libc::O_NONBLOCK))?;
+diff -ur mio-1.2.1/src/sys/unix/uds/listener.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/sys/unix/uds/listener.rs
+--- mio-1.2.1/src/sys/unix/uds/listener.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/sys/unix/uds/listener.rs	2026-12-04 22:56:14.270210375 -0500
+@@ -74,6 +74,7 @@
+         target_os = "watchos",
+         target_os = "espidf",
+         target_os = "vita",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "horizon",
+         // Android x86's seccomp profile forbids calls to `accept4(2)`
+@@ -103,6 +104,7 @@
+         target_os = "watchos",
+         target_os = "espidf",
+         target_os = "vita",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "horizon",
+         all(target_arch = "x86", target_os = "android")
+@@ -124,6 +126,7 @@
+             all(target_arch = "x86", target_os = "android"),
+             target_os = "espidf",
+             target_os = "vita",
++        target_os = "qnx",
+             target_os = "nto",
+         ))]
+         syscall!(fcntl(socket, libc::F_SETFL, libc::O_NONBLOCK))?;
+diff -ur mio-1.2.1/src/sys/unix/uds/mod.rs /tmp/mio-patched-20261204/mio-1.2.1-qnx/src/sys/unix/uds/mod.rs
+--- mio-1.2.1/src/sys/unix/uds/mod.rs	2006-07-23 21:21:28.000000000 -0400
++++ mio-1.2.1/src/sys/unix/uds/mod.rs	2026-12-04 22:56:14.270210375 -0500
+@@ -90,6 +90,7 @@
+         target_os = "haiku",
+         target_os = "ios",
+         target_os = "macos",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "tvos",
+         target_os = "visionos",
+@@ -115,6 +116,7 @@
+         target_os = "haiku",
+         target_os = "ios",
+         target_os = "macos",
++        target_os = "qnx",
+         target_os = "nto",
+         target_os = "tvos",
+         target_os = "visionos",

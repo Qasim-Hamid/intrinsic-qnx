@@ -1,0 +1,56 @@
+Running main() from gmock_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from HardwareModuleProxyProcessTest
+[ RUN      ] HardwareModuleProxyProcessTest.TestModuleCommandStateFlowAcrossProcesses
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796268057.427391       1 domain_socket_utils.cc:75] Failed to connect to socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' with error: No such file or directory Retrying until 2026-12-03T03:21:02.426372886+00:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796268057.427822       1 domain_socket_server.cc:117] Acquired exclusive lock '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.lock'.
+I0000 00:00:1796268057.434758       1 domain_socket_server.cc:255] Preparing message 1 of 1
+I0000 00:00:1796268057.434954       1 domain_socket_server.cc:349] Socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' is serving  29 descriptors.
+I0000 00:00:1796268057.435089       3 domain_socket_server.cc:363] Waiting for new connection.
+I0000 00:00:1796268057.435097       1 hardware_module_runtime.cc:1169] Service inspection topic name is empty. This likely means that the hardware module does not support service inspection. Not starting inspection thread. This it not an error.
+I0000 00:00:1796268057.435156       1 hardware_module_runtime.cc:1072] Disabling malloc guard for realtime HardwareModuleInterface functions in this Hardware Module!
+I0000 00:00:1796268058.429126       1 domain_socket_utils.cc:71] Connected to server.
+I0000 00:00:1796268058.429122       3 domain_socket_server.cc:374] Accepted new connection on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock'.
+I0000 00:00:1796268058.431965       3 domain_socket_server.cc:402] Sent 29 file descriptors and 51232 bytes of TransferData in message 1 of 1.
+I0000 00:00:1796268058.432016       3 domain_socket_server.cc:411] Finished sending 1 messages.
+I0000 00:00:1796268058.431984       1 domain_socket_utils.cc:279] Received 29 valid file descriptors in message 1 of 1.
+I0000 00:00:1796268058.432056       3 domain_socket_server.cc:363] Waiting for new connection.
+I1203 03:20:58.646969       0 hardware_module_runtime.cc:407] 02603.564368: Switching from kDeactivated to kPreparing
+I1203 03:20:58.647104       0 hardware_module_runtime.cc:407] 02603.564504: Switching from kPreparing to kPrepared
+I1203 03:20:58.647181       0 hardware_module_runtime.cc:407] 02603.564581: Switching from kPrepared to kActivating
+I1203 03:20:58.647210       0 hardware_module_runtime.cc:407] 02603.564609: Switching from kActivating to kActivated
+I1203 03:20:58.647319       0 hardware_module_runtime.cc:407] 02603.564719: Switching from kActivated to kMotionEnabling
+I1203 03:20:58.647470       0 hardware_module_runtime.cc:407] 02603.564870: Switching from kMotionEnabling to kMotionEnabled
+I1203 03:20:58.647509       0 hardware_module_runtime.cc:650] 02603.564909: Motion Enabled
+I0000 00:00:1796268058.647652       1 hardware_module_proxy.cc:303] Closing file descriptors for qnx_hardware_module_proxy_module
+I0000 00:00:1796268058.651340       1 hardware_module_runtime.cc:1117] Stopping hardware module runtime.
+I0000 00:00:1796268058.850028       1 domain_socket_server.cc:433] Shutting down DomainSocketServer on /tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock
+E0000 00:00:1796268058.850184       3 domain_socket_server.cc:369] Error while calling accept on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock': Software caused connection abort. Exiting. This is expected during shutdown.
+[       OK ] HardwareModuleProxyProcessTest.TestModuleCommandStateFlowAcrossProcesses (1427 ms)
+[ RUN      ] HardwareModuleProxyProcessTest.ConnectsAndReadsStatusAcrossProcesses
+I0000 00:00:1796268058.853743       1 domain_socket_server.cc:117] Acquired exclusive lock '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.lock'.
+W0000 00:00:1796268058.853485       1 domain_socket_utils.cc:75] Failed to connect to socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' with error: No such file or directory Retrying until 2026-12-03T03:21:03.853284549+00:00
+I0000 00:00:1796268058.858196       1 domain_socket_server.cc:255] Preparing message 1 of 1
+I0000 00:00:1796268058.858449       1 domain_socket_server.cc:349] Socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' is serving  29 descriptors.
+I0000 00:00:1796268058.858582       3 domain_socket_server.cc:363] Waiting for new connection.
+I0000 00:00:1796268058.858590       1 hardware_module_runtime.cc:1169] Service inspection topic name is empty. This likely means that the hardware module does not support service inspection. Not starting inspection thread. This it not an error.
+I0000 00:00:1796268058.858630       1 hardware_module_runtime.cc:1072] Disabling malloc guard for realtime HardwareModuleInterface functions in this Hardware Module!
+I0000 00:00:1796268059.854246       3 domain_socket_server.cc:374] Accepted new connection on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock'.
+I0000 00:00:1796268059.854260       1 domain_socket_utils.cc:71] Connected to server.
+I0000 00:00:1796268059.855307       3 domain_socket_server.cc:402] Sent 29 file descriptors and 51232 bytes of TransferData in message 1 of 1.
+I0000 00:00:1796268059.855333       1 domain_socket_utils.cc:279] Received 29 valid file descriptors in message 1 of 1.
+I0000 00:00:1796268059.855359       3 domain_socket_server.cc:411] Finished sending 1 messages.
+I0000 00:00:1796268059.855424       3 domain_socket_server.cc:363] Waiting for new connection.
+I0000 00:00:1796268059.856698       1 hardware_module_proxy.cc:303] Closing file descriptors for qnx_hardware_module_proxy_module
+I0000 00:00:1796268059.859213       1 hardware_module_runtime.cc:1117] Stopping hardware module runtime.
+I0000 00:00:1796268060.070626       1 domain_socket_server.cc:433] Shutting down DomainSocketServer on /tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock
+E0000 00:00:1796268060.071148       3 domain_socket_server.cc:369] Error while calling accept on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock': Software caused connection abort. Exiting. This is expected during shutdown.
+[       OK ] HardwareModuleProxyProcessTest.ConnectsAndReadsStatusAcrossProcesses (1220 ms)
+[----------] 2 tests from HardwareModuleProxyProcessTest (2648 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (2648 ms total)
+[  PASSED  ] 2 tests.

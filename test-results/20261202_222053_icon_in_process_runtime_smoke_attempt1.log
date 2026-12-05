@@ -1,0 +1,17 @@
+Running main() from gmock_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IconInProcessRuntimeSmoke
+[ RUN      ] IconInProcessRuntimeSmoke.ConstructsAndTearsDownApplicationLayerServer
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796268061.034049       1 grpc_envelope.cc:891] Started In-Process ICON Server
+I0000 00:00:1796268061.035182       1 service.cc:399] Trying to cancel 0 grpc streams and close sessions.
+I0000 00:00:1796268061.035221       1 service.cc:405] Cancelled all grpc streams.
+I0000 00:00:1796268061.035231       1 service.cc:409] All grpc streams are closed.
+I0000 00:00:1796268061.035240       1 service.cc:426] All sessions are closed.
+[       OK ] IconInProcessRuntimeSmoke.ConstructsAndTearsDownApplicationLayerServer (16 ms)
+[----------] 1 test from IconInProcessRuntimeSmoke (16 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (16 ms total)
+[  PASSED  ] 1 test.

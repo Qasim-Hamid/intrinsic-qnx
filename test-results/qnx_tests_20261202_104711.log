@@ -1,0 +1,77 @@
+QNX manifest test run
+Target: 192.168.122.63
+Manifest: /home/qachee/qnx-hackathon/intrinsic-qnx/tests/qnx-test-manifest.json
+Timeout: 120s
+Manifest SHA256: 4a31934bd19ee2b48c972df9e832d269b362e6f3c8079e2cd6e79bcc68eaada5
+
+Attempt 1/3
+Running main() from gmock_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from HardwareModuleProxyProcessTest
+[ RUN      ] HardwareModuleProxyProcessTest.TestModuleCommandStateFlowAcrossProcesses
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796226431.915532       1 domain_socket_utils.cc:75] Failed to connect to socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' with error: No such file or directory Retrying until 2026-12-02T15:47:16.915346792+00:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796226431.916551       1 domain_socket_server.cc:117] Acquired exclusive lock '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.lock'.
+I0000 00:00:1796226431.919748       1 domain_socket_server.cc:255] Preparing message 1 of 1
+I0000 00:00:1796226431.919883       1 domain_socket_server.cc:349] Socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' is serving  29 descriptors.
+I0000 00:00:1796226431.920095       3 domain_socket_server.cc:363] Waiting for new connection.
+I0000 00:00:1796226431.920102       1 hardware_module_runtime.cc:1169] Service inspection topic name is empty. This likely means that the hardware module does not support service inspection. Not starting inspection thread. This it not an error.
+I0000 00:00:1796226431.920168       1 hardware_module_runtime.cc:1072] Disabling malloc guard for realtime HardwareModuleInterface functions in this Hardware Module!
+I0000 00:00:1796226432.916776       3 domain_socket_server.cc:374] Accepted new connection on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock'.
+I0000 00:00:1796226432.916812       1 domain_socket_utils.cc:71] Connected to server.
+I0000 00:00:1796226432.917689       3 domain_socket_server.cc:402] Sent 29 file descriptors and 51232 bytes of TransferData in message 1 of 1.
+I0000 00:00:1796226432.917713       1 domain_socket_utils.cc:279] Received 29 valid file descriptors in message 1 of 1.
+I0000 00:00:1796226432.917756       3 domain_socket_server.cc:411] Finished sending 1 messages.
+I0000 00:00:1796226432.917806       3 domain_socket_server.cc:363] Waiting for new connection.
+I1202 15:47:13.131553       0 hardware_module_runtime.cc:407] 30446.051052: Switching from kDeactivated to kPreparing
+I1202 15:47:13.131658       0 hardware_module_runtime.cc:407] 30446.051157: Switching from kPreparing to kPrepared
+I1202 15:47:13.131737       0 hardware_module_runtime.cc:407] 30446.051236: Switching from kPrepared to kActivating
+I1202 15:47:13.131769       0 hardware_module_runtime.cc:407] 30446.051269: Switching from kActivating to kActivated
+I1202 15:47:13.131852       0 hardware_module_runtime.cc:407] 30446.051351: Switching from kActivated to kMotionEnabling
+I1202 15:47:13.131957       0 hardware_module_runtime.cc:407] 30446.051457: Switching from kMotionEnabling to kMotionEnabled
+I1202 15:47:13.131986       0 hardware_module_runtime.cc:650] 30446.051486: Motion Enabled
+I0000 00:00:1796226433.132070       1 hardware_module_proxy.cc:303] Closing file descriptors for qnx_hardware_module_proxy_module
+I0000 00:00:1796226433.133898       1 hardware_module_runtime.cc:1117] Stopping hardware module runtime.
+I0000 00:00:1796226433.334112       1 domain_socket_server.cc:433] Shutting down DomainSocketServer on /tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock
+E0000 00:00:1796226433.334187       3 domain_socket_server.cc:369] Error while calling accept on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock': Software caused connection abort. Exiting. This is expected during shutdown.
+[       OK ] HardwareModuleProxyProcessTest.TestModuleCommandStateFlowAcrossProcesses (1421 ms)
+[ RUN      ] HardwareModuleProxyProcessTest.ConnectsAndReadsStatusAcrossProcesses
+I0000 00:00:1796226433.336774       1 domain_socket_server.cc:117] Acquired exclusive lock '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.lock'.
+W0000 00:00:1796226433.336599       1 domain_socket_utils.cc:75] Failed to connect to socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' with error: No such file or directory Retrying until 2026-12-02T15:47:18.336431477+00:00
+I0000 00:00:1796226433.339968       1 domain_socket_server.cc:255] Preparing message 1 of 1
+I0000 00:00:1796226433.340103       1 domain_socket_server.cc:349] Socket '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock' is serving  29 descriptors.
+I0000 00:00:1796226433.340664       3 domain_socket_server.cc:363] Waiting for new connection.
+I0000 00:00:1796226433.340672       1 hardware_module_runtime.cc:1169] Service inspection topic name is empty. This likely means that the hardware module does not support service inspection. Not starting inspection thread. This it not an error.
+I0000 00:00:1796226433.340699       1 hardware_module_runtime.cc:1072] Disabling malloc guard for realtime HardwareModuleInterface functions in this Hardware Module!
+I0000 00:00:1796226434.337864       3 domain_socket_server.cc:374] Accepted new connection on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock'.
+I0000 00:00:1796226434.337871       1 domain_socket_utils.cc:71] Connected to server.
+I0000 00:00:1796226434.338646       3 domain_socket_server.cc:402] Sent 29 file descriptors and 51232 bytes of TransferData in message 1 of 1.
+I0000 00:00:1796226434.338667       1 domain_socket_utils.cc:279] Received 29 valid file descriptors in message 1 of 1.
+I0000 00:00:1796226434.338699       3 domain_socket_server.cc:411] Finished sending 1 messages.
+I0000 00:00:1796226434.338746       3 domain_socket_server.cc:363] Waiting for new connection.
+I0000 00:00:1796226434.339660       1 hardware_module_proxy.cc:303] Closing file descriptors for qnx_hardware_module_proxy_module
+I0000 00:00:1796226434.341389       1 hardware_module_runtime.cc:1117] Stopping hardware module runtime.
+I0000 00:00:1796226434.552860       1 domain_socket_server.cc:433] Shutting down DomainSocketServer on /tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock
+E0000 00:00:1796226434.552937       3 domain_socket_server.cc:369] Error while calling accept on '/tmp/intrinsic_icon/qnx_hardware_module_proxy_namespace/qnx_hardware_module_proxy_module.sock': Software caused connection abort. Exiting. This is expected during shutdown.
+[       OK ] HardwareModuleProxyProcessTest.ConnectsAndReadsStatusAcrossProcesses (1218 ms)
+[----------] 2 tests from HardwareModuleProxyProcessTest (2639 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (2639 ms total)
+[  PASSED  ] 2 tests.
+Running main() from gmock_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from OmtsShapedJointTrajectoryTest
+[ RUN      ] OmtsShapedJointTrajectoryTest.ReducedCommandReflectionDemoNotPlannerOrOmts
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796226434.766873       1 loopback_hardware_module.cc:114] Configuring loopback module for 3 DOF
+I0000 00:00:1796226434.767557       1 loopback_hardware_module.cc:167] ICON is driving the loopback hardware module clock.
+[       OK ] OmtsShapedJointTrajectoryTest.ReducedCommandReflectionDemoNotPlannerOrOmts (1 ms)
+[----------] 1 test from OmtsShapedJointTrajectoryTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 1 test.

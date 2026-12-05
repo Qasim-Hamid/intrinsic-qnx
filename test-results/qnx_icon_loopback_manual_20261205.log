@@ -1,0 +1,15 @@
+Developer-provided console output, QNX target 192.168.122.63, 2026-12-05. Key lines only. Both processes non-realtime, 100 Hz, joint_position_command ignored.
+[module] 20:33:06.421775 WARNING joint_position_command is optional and will be ignored
+[module] 20:33:06.427891 gRPC server started on port 50051
+[icon]   20:33:16.138717 Received 29 valid file descriptors in message 1 of 1.
+[icon]   20:33:16.139602 Successfully connected to hardware module 'loopback_module'.
+[icon]   20:33:16.761721 ICON main loop started.
+[module] 20:33:16.9 kDeactivated -> kPreparing -> kPrepared -> kActivating -> kActivated -> kMotionEnabling -> kMotionEnabled
+[icon]   20:33:16.969186 Request done for: loopback_module new state: kMotionEnabled Duration: 20 ms
+[icon]   20:33:16.979086 RealtimeStateManager is done without errors.
+(no fault or timeout messages until Ctrl+C about 32 s later)
+[icon]   20:33:48.648971 Icon main loop shutting down, exit status: OK
+[module] 20:33:48.6 kMotionEnabled -> kDeactivating -> kDeactivated
+[icon]   20:33:49.640004 ERROR Timed out reading from Part status queue (during shutdown, ~1 s after loop stop)
+[icon]   20:33:49.651753 Closing file descriptors for loopback_module
+[module] 20:33:57.169558 Hardware module shutdown complete with code 0

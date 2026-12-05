@@ -1,0 +1,61 @@
+# Intrinsic Core QNX Porting Progress
+
+## Current component status
+
+| Component | Status | Notes |
+|---|---|---|
+| ICON axis-angle kinematics | MANUALLY TESTED - PASSED | x86-64 QNX executable passed the existing test, repeated runs, dependency checks, and manual target validation. |
+| Milestone 12 operational status test | MANUALLY TESTED - PASSED | Human QNX x86-64 run passed all 19 `OperationalStatusTest` cases. This validates operational-status conversion/formatting only, not the full Session or RTCL path. |
+| ICON shared-memory `segment_header` | BUILD PASSED - NOT RUNTIME TESTED | QNX build passes the Linux futex and realtime logging dependency walls; the static library builds successfully. |
+| ICON shared-memory `memory_segment` | MANUALLY TESTED - PASSED | Same-process manager test passed as QNX `root`; unprivileged `qnxuser` previously failed at `mlock()` with `Operation not permitted`. |
+| ICON shared-memory manager | MANUALLY TESTED - PASSED | Both same-process and Unix-domain-socket descriptor-transfer tests passed on QNX 8.0.0 x86_64 as `root`; `qnxuser` still lacks the required `mlock` privilege. |
+| ICON BinaryFutex POSIX implementation | MANUALLY TESTED - PASSED | Human QNX x86-64 run passed all 5 standalone and all 3 cross-process tests, including request/response, timeout, close wakeup, and child teardown. No shared-memory cleanup warnings were emitted in the final fresh run; the initial one-second socket-connect retry is expected after fork-before-server startup. Manager closes futexes but does not destroy process-shared pthread objects; arbitrary external mappings still require caller quiescence. AArch64 unvalidated. |
+| ICON shared-memory Lockstep | MANUALLY TESTED - PASSED | Approved `scripts/test-qnx-lockstep.sh` run on QNX x86-64 target `192.168.122.63` passed all 4 tests with exit code 0 and no cleanup warning; log: `test-results/lockstep_20261124_181629.log`. Shutdown gating, baseline-aware waits, attachment rejection, and conservative retention are manually validated on x86-64; AArch64 remains unvalidated. |
+| Milestone 7 HAL boundary | MANUALLY TESTED - PASSED | Human QNX x86-64 run passed all 5 HAL boundary tests: advertisement/retrieval, mutability, metadata/required accounting, validation errors, strict-cycle stale/fresh behavior, and destruction ordering. Loopback implementation and production smoke validation are complete for the documented x86-64 configuration. |
+| Loopback hardware module test | MANUALLY TESTED - PASSED | Human manually ran the x86-64 QNX artifact as root. The no-zenoh test passed its initialization, eight interface registrations including `icon_state`, activation, deactivation, and shutdown assertions. The initial run exposed the missing test-harness `icon_state` registration; the rebuilt test corrected that setup. |
+| Milestone 10 realtime/privilege probe | MANUALLY TESTED - PASSED with capability classifications | Rebuilt probe passed in the approved manifest run on QNX x86-64 as root; log `test-results/qnx_tests_20261202_154456.log`. Scheduling, memlock, clock, runmask, and malloc-guard capability results are recorded; unsupported runmask/malloc guard remain explicit limitations. |
+| Reduced OMTS-shaped QNX trajectory demo | MANUALLY TESTED - PASSED | Approved runner on QNX x86-64 target 192.168.122.63 passed the reduced five-stage 3-DOF command-reflection test. It is a reduced software-in-loop demo, not the full OMTS deployment. |
+| Milestone 8 Stage 8.2/8.3 proxy integration | MANUALLY TESTED - PASSED | Human manually ran the QNX x86-64 artifact as root on target 192.168.122.63. Both tests passed: cross-process command/state flow with MotionEnabled, ApplyCommand, publication, and cleanup; and descriptor transfer/remote ReadStatus/cleanup. |
+| Milestone 8 loopback joint command/state integration | MANUALLY TESTED - PASSED | Human manually ran the QNX x86-64 artifact as root. The command/state integration test passed, including repeated command reflection, deterministic zero-period velocity/acceleration behavior, strict stale/current-cycle semantics, state metadata, and nonmutation after stale application. |
+| Loopback hardware module production executable | MANUALLY TESTED - PASSED | Human manually started the QNX x86-64 production executable with `--realtime=true --realtime_core=0`, `disable_malloc_guard: false`, and `--grpc_server_port=50051`. The module initialized, shared-memory/domain-socket runtime started, inspection was explicitly skipped as unsupported on QNX, realtime/malloc-guard threads started, and the gRPC server started. QNX affinity was unsupported and logged as non-fatal; logger connectivity was unavailable but non-fatal. Health/lifecycle clients completed the ServiceState RPC checks on target 192.168.122.64. |
+| Milestone 12 RTCL fake-session integration | MANUALLY TESTED - PASSED | Final cleaned QNX x86-64 artifact passed all 60 `RtclControllerFakeSessionTest` cases through the approved runner; the heap-backed publish-output fix removed the reproducible pre-body memory fault. Proxy (2/2), reduced trajectory (1/1), and platform probe entries also passed in the same manifest run. |
+| Milestone 12 production application-layer smoke | MANUALLY TESTED - PASSED | Approved runner passed the one-test `icon_in_process_runtime_smoke` after target storage recovery; it constructed and tore down the production `InProcessApplicationLayerServer`/`GrpcEnvelope`. The same manifest passed proxy (2/2), reduced trajectory (1/1), and platform probe entries. |
+| Milestone 12 full Session test | MANUALLY TESTED - PASSED (human-provided) | Human-provided QNX target output reported 72/72 tests passed across 6 suites, with 1 disabled test. The controlled runner remains blocked by target storage/deployment failure; this status relies on the supplied target output. |
+| Production `//tests/qnx_workflow:qnx_icon_runtime` (full ICON runtime) | MANUALLY TESTED - PASSED (standalone startup only) | Developer run on QNX 2026-12-05 (`batch14` binary): main loop started, gRPC listening on 8128; non-realtime, no hardware modules or parts. Ctrl+C shutdown reported main loop exit status OK. Client RPCs, hardware connection and realtime mode not yet tested. Log: `test-results/qnx_icon_runtime_manual_startup_20261205.log`. |
+| Milestone 14 ICON runtime + loopback hardware module | MANUALLY TESTED - PASSED | Developer run 2026-12-05 on 192.168.122.63: two processes over shared memory, motion enabled for ~32 s without faults, clean shutdown. Non-realtime; no arm part (command interface ignored via opt-in test setting); timing not measured. |
+
+## Latest segment-header investigation
+
+### Completed changes
+
+- Removed the Linux-private `<bits/time.h>` include from `intrinsic_control/intrinsic/icon/utils/log_internal.cc`; QNX's standard `<time.h>` is sufficient for the file's `timespec` and `clock_gettime()` usage.
+- Added the QNX platform condition to the ICON interprocess BUILD package.
+- Changed the QNX `log` target to avoid the Linux `realtime_log_sink` implementation.
+- QNX logging now selects the existing synchronous `StderrLogSink`; Linux continues to select `RealtimeLogSink`.
+- The Linux `binary_futex.cc` implementation and `realtime_write_queue` dependency are no longer reached while analyzing/building the QNX `segment_header` target.
+
+### Evidence
+
+The QNX build progressed beyond these previous errors:
+
+```text
+fatal error: bits/time.h: No such file or directory
+fatal error: linux/futex.h: No such file or directory
+fatal error: intrinsic/platform/common/buffers/realtime_write_queue.h: No such file or directory
+```
+
+The `timeval` issue was fixed by adding the public POSIX include `<sys/time.h>` to `duration.h`. The next compiler issue was a missing fallback return in `LogPriorityName`; adding `return "UNKNOWN"` after the switch resolved it without changing behavior for known priorities.
+
+The QNX `segment_header` library now cross-compiles successfully:
+
+```text
+bazel-bin/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/libsegment_header.a
+```
+
+### Current status
+
+```text
+BUILD PASSED - NOT RUNTIME TESTED
+```
+
+No QNX binary was executed or deployed for `segment_header`. The human developer remains responsible for target testing.

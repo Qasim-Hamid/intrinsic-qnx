@@ -1,0 +1,723 @@
+Running main() from gmock_main.cc
+[==========] Running 60 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 60 tests from RtclControllerFakeSessionTest
+[ RUN      ] RtclControllerFakeSessionTest.GetPartGroup
+[       OK ] RtclControllerFakeSessionTest.GetPartGroup (7 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddActionWithoutExpectationIfStrict
+[       OK ] RtclControllerFakeSessionTest.CannotAddActionWithoutExpectationIfStrict (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddActionWithExpectationIfStrict
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796253953.011527       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.011652       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+[       OK ] RtclControllerFakeSessionTest.CanAddActionWithExpectationIfStrict (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddMultipleActionsOutOfOrder
+I0000 00:00:1796253953.012851       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.012892       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.012919       1 rtcl_controller_fake_session_test.cc:298] CanAddMultipleActionsOutOfOrder: before PollReactions for action 1
+I0000 00:00:1796253953.012931       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.012943       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.012958       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.012967       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.012978       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.012988       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.013002       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+I0000 00:00:1796253953.013393       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.017947       1 rtcl_controller_fake_session.cc:663] Action 1 used all state variables and streaming outputs. Number of StateVariableMaps: 0. Number of StreamingOutputs: 0
+I0000 00:00:1796253953.018076       1 rtcl_controller_fake_session_test.cc:301] CanAddMultipleActionsOutOfOrder: after PollReactions for action 1
+I0000 00:00:1796253953.018446       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 2
+I0000 00:00:1796253953.018492       1 rtcl_controller_fake_session.cc:385] Starting action with ID 2 and active action behavior is for action with ID 2
+[       OK ] RtclControllerFakeSessionTest.CanAddMultipleActionsOutOfOrder (6 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddActionWithWrongIdIfStrict
+I0000 00:00:1796253953.019846       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.019888       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+[       OK ] RtclControllerFakeSessionTest.CannotAddActionWithWrongIdIfStrict (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddActionWithWrongIdIfNice
+[       OK ] RtclControllerFakeSessionTest.CanAddActionWithWrongIdIfNice (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddActionWithUnexpectedParameters
+I0000 00:00:1796253953.022248       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.022287       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+E0000 00:00:1796253953.022305       1 rtcl_controller_fake_session.cc:285] Parameter matcher failed: INTERNAL: oh no.
+[       OK ] RtclControllerFakeSessionTest.CannotAddActionWithUnexpectedParameters (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StreamingInputChecksParameterMatchersInOrder
+I0000 00:00:1796253953.023414       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.023453       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+[       OK ] RtclControllerFakeSessionTest.StreamingInputChecksParameterMatchersInOrder (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StreamingInputFailsIfStrictAndMoreStreamingInputsThanMatchers
+I0000 00:00:1796253953.024598       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.024637       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+[       OK ] RtclControllerFakeSessionTest.StreamingInputFailsIfStrictAndMoreStreamingInputsThanMatchers (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StreamingInputFailsForWrongType
+I0000 00:00:1796253953.025784       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.025830       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+[       OK ] RtclControllerFakeSessionTest.StreamingInputFailsForWrongType (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StreamingOutputsArePublished
+I0000 00:00:1796253953.027006       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.027045       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.027063       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.027071       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.027078       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.027087       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.027096       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.027107       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.027115       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.030782       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.030921       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.030956       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.030973       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.030985       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.030996       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.031012       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.031023       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.031126       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.StreamingOutputsArePublished (5 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StreamingOutputsFailToGetLatestOutputForMismatchedTypes
+I0000 00:00:1796253953.032415       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.032460       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.032492       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.032501       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.032509       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.032517       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.032532       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.032545       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.032553       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.032649       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.StreamingOutputsFailToGetLatestOutputForMismatchedTypes (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddActionWithoutExpectationIfNice
+[       OK ] RtclControllerFakeSessionTest.CanAddActionWithoutExpectationIfNice (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.AddActionFailsWithIncompatiblePart
+[       OK ] RtclControllerFakeSessionTest.AddActionFailsWithIncompatiblePart (3 ms)
+[ RUN      ] RtclControllerFakeSessionTest.AddActionFailsWithUnknownActionTypeName
+[       OK ] RtclControllerFakeSessionTest.AddActionFailsWithUnknownActionTypeName (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.AddActionFailsWithUnknownSlotName
+[       OK ] RtclControllerFakeSessionTest.AddActionFailsWithUnknownSlotName (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.AddActionFailsForNonControlledPart
+[       OK ] RtclControllerFakeSessionTest.AddActionFailsForNonControlledPart (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddActionWithDuplicateID
+[       OK ] RtclControllerFakeSessionTest.CannotAddActionWithDuplicateID (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddReactionFromUnknownAction
+[       OK ] RtclControllerFakeSessionTest.CannotAddReactionFromUnknownAction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddReactionThatSwitchesToUnknownAction
+[       OK ] RtclControllerFakeSessionTest.CannotAddReactionThatSwitchesToUnknownAction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CanAddValidReaction
+[       OK ] RtclControllerFakeSessionTest.CanAddValidReaction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CannotAddDuplicateReaction
+[       OK ] RtclControllerFakeSessionTest.CannotAddDuplicateReaction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.GetActionInstanceIds
+[       OK ] RtclControllerFakeSessionTest.GetActionInstanceIds (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveActionsAndReactionsFailsForUnknownAction
+[       OK ] RtclControllerFakeSessionTest.RemoveActionsAndReactionsFailsForUnknownAction (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveActionsAndReactionsFailsForUnknownReaction
+[       OK ] RtclControllerFakeSessionTest.RemoveActionsAndReactionsFailsForUnknownReaction (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveActionsAndReactionsSucceedsWithNoRemovals
+[       OK ] RtclControllerFakeSessionTest.RemoveActionsAndReactionsSucceedsWithNoRemovals (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveAction
+I0000 00:00:1796253953.050171       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.050243       1 rtcl_controller_fake_session.cc:393] Starting action with ID 1 with no active behavior.
+[       OK ] RtclControllerFakeSessionTest.RemoveAction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveReaction
+[       OK ] RtclControllerFakeSessionTest.RemoveReaction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveActionRemovesDependentReactions
+[       OK ] RtclControllerFakeSessionTest.RemoveActionRemovesDependentReactions (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.RemoveAllActionsAndReactions
+I0000 00:00:1796253953.054465       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.054502       1 rtcl_controller_fake_session.cc:393] Starting action with ID 1 with no active behavior.
+[       OK ] RtclControllerFakeSessionTest.RemoveAllActionsAndReactions (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionWithUnknownActionFails
+[       OK ] RtclControllerFakeSessionTest.StartActionWithUnknownActionFails (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionWithWrongIdFailsIfStrict
+[       OK ] RtclControllerFakeSessionTest.StartActionWithWrongIdFailsIfStrict (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionWithWrongIdSucceedsIfNice
+I0000 00:00:1796253953.058200       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 2
+I0000 00:00:1796253953.058239       1 rtcl_controller_fake_session.cc:385] Starting action with ID 2 and active action behavior is for action with ID 2
+[       OK ] RtclControllerFakeSessionTest.StartActionWithWrongIdSucceedsIfNice (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionInNiceModeSkipsUnvisitedExpectations
+I0000 00:00:1796253953.059692       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 2
+I0000 00:00:1796253953.059741       1 rtcl_controller_fake_session.cc:385] Starting action with ID 2 and active action behavior is for action with ID 2
+I0000 00:00:1796253953.059786       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.059799       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.059808       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.059850       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.059864       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.059879       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.059887       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.060000       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.060119       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 2
+I0000 00:00:1796253953.060159       1 rtcl_controller_fake_session.cc:767] Reaction with id 10 fired. Previously active action: 2 Now active action: 2
+[       OK ] RtclControllerFakeSessionTest.StartActionInNiceModeSkipsUnvisitedExpectations (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionWithoutExpectationInNiceModeDoesNotRunOtherActionExpectation
+I0000 00:00:1796253953.061593       1 rtcl_controller_fake_session.cc:948] No behavior found for action with ID 2
+I0000 00:00:1796253953.061632       1 rtcl_controller_fake_session.cc:393] Starting action with ID 2 with no active behavior.
+[       OK ] RtclControllerFakeSessionTest.StartActionWithoutExpectationInNiceModeDoesNotRunOtherActionExpectation (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionWithNoMoreExpectationsFailsIfStrict
+I0000 00:00:1796253953.062768       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.062806       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.062823       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.062831       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.062838       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.062847       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.062856       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.062866       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.062874       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+I0000 00:00:1796253953.063002       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.063084       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+[       OK ] RtclControllerFakeSessionTest.StartActionWithNoMoreExpectationsFailsIfStrict (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartActionSucceeds
+I0000 00:00:1796253953.064250       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.064291       1 rtcl_controller_fake_session.cc:393] Starting action with ID 1 with no active behavior.
+[       OK ] RtclControllerFakeSessionTest.StartActionSucceeds (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartMultipleActionSucceedsAndChecksParams
+I0000 00:00:1796253953.065691       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.065736       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.065762       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 2
+I0000 00:00:1796253953.065774       1 rtcl_controller_fake_session.cc:385] Starting action with ID 2 and active action behavior is for action with ID 2
+[       OK ] RtclControllerFakeSessionTest.StartMultipleActionSucceedsAndChecksParams (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StartParallelActionFails
+I0000 00:00:1796253953.067197       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.067240       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.067302       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 2
+I0000 00:00:1796253953.067345       1 rtcl_controller_fake_session.cc:385] Starting action with ID 2 and active action behavior is for action with ID 2
+[       OK ] RtclControllerFakeSessionTest.StartParallelActionFails (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsFailsIfFaulted
+I0000 00:00:1796253953.068303       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.068347       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.068368       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.068384       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+[       OK ] RtclControllerFakeSessionTest.PollReactionsFailsIfFaulted (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsFailsIfDisabled
+I0000 00:00:1796253953.069291       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.069332       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.069351       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.069362       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+[       OK ] RtclControllerFakeSessionTest.PollReactionsFailsIfDisabled (0 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsReturnsNulloptWithoutActiveAction
+I0000 00:00:1796253953.070214       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.070250       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.070259       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.070280       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.070289       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.070297       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.070386       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.PollReactionsReturnsNulloptWithoutActiveAction (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsReturnsReactionEvents
+I0000 00:00:1796253953.071845       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.071889       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.071931       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.071952       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.071966       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.071976       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.071986       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.072003       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.072014       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.072117       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.072228       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 123
+I0000 00:00:1796253953.072275       1 rtcl_controller_fake_session.cc:714] Skipping reaction 789 with action association 456 because it is not in the list of currently active actions:  123
+I0000 00:00:1796253953.072303       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 123
+I0000 00:00:1796253953.072353       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.072373       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.072391       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.072403       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.072421       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.072437       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.072446       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.072557       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.072624       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.072670       1 rtcl_controller_fake_session.cc:767] Reaction with id 456 fired. Previously active action: 123 Now active action: 123
+I0000 00:00:1796253953.072706       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.072739       1 rtcl_controller_fake_session.cc:767] Reaction with id 123 fired. Previously active action: 123 Now active action: 456
+I0000 00:00:1796253953.072797       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.072841       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.072859       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.072868       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.072879       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.072900       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.072909       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.072942       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.072954       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.072962       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.072970       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.073048       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+W0000 00:00:1796253953.073107       1 rtcl_controller_fake_session.cc:726] Error while evaluating condition: FAILED_PRECONDITION: No action statevariables were registered. Requested variable: not_trigger
+[       OK ] RtclControllerFakeSessionTest.PollReactionsReturnsReactionEvents (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsCanStartParallelActions
+I0000 00:00:1796253953.074647       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.074692       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.074736       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.074765       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.074777       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.074788       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.074798       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.074830       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.074856       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.074963       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.075030       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 123
+I0000 00:00:1796253953.075120       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.075139       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.075157       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.075167       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.075177       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.075195       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.075206       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.075342       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.075454       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.075503       1 rtcl_controller_fake_session.cc:767] Reaction with id 123 fired. Previously active action: 123 Now active action: 456
+I0000 00:00:1796253953.075536       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.075616       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.075647       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.075660       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.075669       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.075676       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.075684       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.075777       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.PollReactionsCanStartParallelActions (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsFailsIfReactionsStartActionsOnSamePartInSameCycle
+I0000 00:00:1796253953.077634       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.077676       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.077711       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.077724       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.077763       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.077773       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.077781       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.077796       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.077814       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.077895       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.077993       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 1
+I0000 00:00:1796253953.078062       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 1
+I0000 00:00:1796253953.078142       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.078171       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.078180       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.078189       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.078196       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.078211       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.078220       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.078305       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.078419       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 1
+I0000 00:00:1796253953.078466       1 rtcl_controller_fake_session.cc:767] Reaction with id 10 fired. Previously active action: 1 Now active action: 2
+I0000 00:00:1796253953.078500       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 1
+I0000 00:00:1796253953.078528       1 rtcl_controller_fake_session.cc:767] Reaction with id 11 fired. Previously active action: 1 Now active action: 3
+[       OK ] RtclControllerFakeSessionTest.PollReactionsFailsIfReactionsStartActionsOnSamePartInSameCycle (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.PollReactionsStartsActionsOnDifferentPartsInSameCycle
+I0000 00:00:1796253953.080297       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.080340       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.080375       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.080387       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.080414       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.080434       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.080446       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.080464       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.080475       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.080595       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.080662       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 1
+I0000 00:00:1796253953.080718       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 0 for action 1
+I0000 00:00:1796253953.080805       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.080838       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.080847       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.080857       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.080865       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.080879       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.080889       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.081020       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.081091       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 1
+I0000 00:00:1796253953.081165       1 rtcl_controller_fake_session.cc:767] Reaction with id 10 fired. Previously active action: 1 Now active action: 2
+I0000 00:00:1796253953.081225       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 1
+I0000 00:00:1796253953.081261       1 rtcl_controller_fake_session.cc:767] Reaction with id 11 fired. Previously active action: 1 Now active action: 3
+I0000 00:00:1796253953.081309       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.081366       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+[       OK ] RtclControllerFakeSessionTest.PollReactionsStartsActionsOnDifferentPartsInSameCycle (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.OperationalStatusStartsEnabled
+I0000 00:00:1796253953.083027       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.083068       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.083094       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.083110       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.083137       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.083182       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+I0000 00:00:1796253953.083347       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.OperationalStatusStartsEnabled (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.ExpectationUpdatesOperationalStatusToFaulted
+I0000 00:00:1796253953.085058       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.085098       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.085116       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.085126       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.085133       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.085143       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.085151       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.085194       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.085215       1 rtcl_controller_fake_session.cc:586] Action expectation is switching OperationalState to FAULTED
+I0000 00:00:1796253953.085228       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.085339       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.ExpectationUpdatesOperationalStatusToFaulted (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.ExpectationUpdatesOperationalStatusToEnabled
+I0000 00:00:1796253953.086660       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.086699       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.086716       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.086725       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.086740       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.086749       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.086770       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.086787       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.086796       1 rtcl_controller_fake_session.cc:580] Action expectation is switching OperationalState to ENABLED
+I0000 00:00:1796253953.086804       1 fake_operational_state.h:70] Auto-enabling ICON fake after ClearFaults()...
+I0000 00:00:1796253953.086815       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.086921       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.ExpectationUpdatesOperationalStatusToEnabled (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.EmptyExpectationDoesNotOverwriteOperationalStatus
+I0000 00:00:1796253953.088466       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.088505       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.088524       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.088532       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.088539       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.088548       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.088557       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.088570       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.088579       1 rtcl_controller_fake_session.cc:580] Action expectation is switching OperationalState to ENABLED
+I0000 00:00:1796253953.088612       1 fake_operational_state.h:70] Auto-enabling ICON fake after ClearFaults()...
+I0000 00:00:1796253953.088634       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.088722       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.088799       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.088843       1 rtcl_controller_fake_session.cc:767] Reaction with id 123 fired. Previously active action: 123 Now active action: 456
+I0000 00:00:1796253953.088875       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 456
+I0000 00:00:1796253953.088927       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.088945       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.088955       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.088965       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.089011       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.089028       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.089036       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.089135       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.EmptyExpectationDoesNotOverwriteOperationalStatus (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.ExpectationUpdatesRobotStatus
+I0000 00:00:1796253953.092141       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.092181       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.092233       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.092247       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.092257       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.092265       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.092273       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.092297       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.092397       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.092497       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.ExpectationUpdatesRobotStatus (3 ms)
+[ RUN      ] RtclControllerFakeSessionTest.EmptyExpectationDoesNotOverwriteRobotStatus
+I0000 00:00:1796253953.094186       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.094225       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.094276       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.094291       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.094301       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.094312       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.094320       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.094343       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.094428       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.094514       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.094580       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.094623       1 rtcl_controller_fake_session.cc:767] Reaction with id 123 fired. Previously active action: 123 Now active action: 456
+I0000 00:00:1796253953.094659       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 456
+I0000 00:00:1796253953.094722       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.094773       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.094791       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.094810       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.094820       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.094836       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.094845       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.094969       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.EmptyExpectationDoesNotOverwriteRobotStatus (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.CallsGetStatusWhenExecutingCycle
+I0000 00:00:1796253953.096628       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.096664       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.096688       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.096702       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.096714       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.096737       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+I0000 00:00:1796253953.096858       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.096942       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+I0000 00:00:1796253953.096979       1 rtcl_controller_fake_session.cc:393] Starting action with ID 123 with no active behavior.
+I0000 00:00:1796253953.097035       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.097054       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.097068       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.097094       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.097105       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.097113       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+I0000 00:00:1796253953.097201       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.CallsGetStatusWhenExecutingCycle (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.SetRobotStatus
+I0000 00:00:1796253953.098813       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.098848       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.098857       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.098866       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.098883       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.098911       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.099036       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.099148       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.099238       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+[       OK ] RtclControllerFakeSessionTest.SetRobotStatus (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.SetRobotStatusAfterActionBehavior
+I0000 00:00:1796253953.100656       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.100695       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.100752       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.100769       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.100777       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.100786       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.100833       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.100859       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.100870       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.101024       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.101134       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.101179       1 rtcl_controller_fake_session.cc:767] Reaction with id 789 fired. Previously active action: 123 Now active action: 123
+I0000 00:00:1796253953.101226       1 rtcl_controller_fake_session.cc:987] Activating next behavior for an action-independent change.
+I0000 00:00:1796253953.101343       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.101365       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.101394       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.101414       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.101431       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.101465       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.101602       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.101796       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.101899       1 rtcl_controller_fake_session.cc:936] No more action behaviors left to activate
+[       OK ] RtclControllerFakeSessionTest.SetRobotStatusAfterActionBehavior (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StrictValidationModeActionStateVariableMapExpectationViolation
+I0000 00:00:1796253953.103283       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.103322       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.103342       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.103351       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.103358       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.103366       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.103376       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.103389       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.103397       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.103493       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.103586       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.103626       1 rtcl_controller_fake_session.cc:767] Reaction with id 789 fired. Previously active action: 123 Now active action: 123
+[       OK ] RtclControllerFakeSessionTest.StrictValidationModeActionStateVariableMapExpectationViolation (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StrictValidationModeActionStreamingInputExpectationViolation
+I0000 00:00:1796253953.105103       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 1
+I0000 00:00:1796253953.105154       1 rtcl_controller_fake_session.cc:385] Starting action with ID 1 and active action behavior is for action with ID 1
+I0000 00:00:1796253953.105191       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.105202       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.105209       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.105218       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.105227       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.105238       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.105246       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+I0000 00:00:1796253953.105332       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+[       OK ] RtclControllerFakeSessionTest.StrictValidationModeActionStreamingInputExpectationViolation (1 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StrictValidationModeActionExpectationViolation
+I0000 00:00:1796253953.107251       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.107290       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.107308       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.107317       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.107324       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.107348       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.107385       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.107412       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.107434       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.107543       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.107633       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.107677       1 rtcl_controller_fake_session.cc:767] Reaction with id 789 fired. Previously active action: 123 Now active action: 456
+I0000 00:00:1796253953.107723       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 456
+[       OK ] RtclControllerFakeSessionTest.StrictValidationModeActionExpectationViolation (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.StrictValidationModeWithWrongActionExpectationsFails
+I0000 00:00:1796253953.109704       1 rtcl_controller_fake_session.cc:968] Activating next behavior for action with ID 123
+I0000 00:00:1796253953.109774       1 rtcl_controller_fake_session.cc:385] Starting action with ID 123 and active action behavior is for action with ID 123
+I0000 00:00:1796253953.109818       1 rtcl_controller_fake_session.cc:491] Before mutex acquisition
+I0000 00:00:1796253953.109831       1 rtcl_controller_fake_session.cc:493] After mutex acquisition
+I0000 00:00:1796253953.109840       1 rtcl_controller_fake_session.cc:494] [1] Before operational status lookup
+I0000 00:00:1796253953.109883       1 rtcl_controller_fake_session.cc:497] [2] After operational status lookup
+I0000 00:00:1796253953.109897       1 rtcl_controller_fake_session.cc:546] [3] Before action behavior copy
+I0000 00:00:1796253953.109914       1 rtcl_controller_fake_session.cc:552] [4] After action behavior copy
+I0000 00:00:1796253953.109925       1 rtcl_controller_fake_session.cc:595] [5] Before GeneratePublishOutput
+
+GMOCK WARNING:
+Uninteresting mock function call - returning default value.
+    Function call: Call()
+          Returns: <goo.gle/debugproto   >
+NOTE: You can safely ignore the above warning unless this call should not happen.  Do not suppress it by blindly adding an EXPECT_CALL() if you don't mean to enforce the call.  See https://github.com/google/googletest/blob/main/docs/gmock_cook_book.md#knowing-when-to-expect-useoncall for details.
+I0000 00:00:1796253953.110036       1 rtcl_controller_fake_session.cc:598] [6] After GeneratePublishOutput
+I0000 00:00:1796253953.110193       1 rtcl_controller_fake_session.cc:634] Returning action state variable trigger with value 1 for action 123
+I0000 00:00:1796253953.110248       1 rtcl_controller_fake_session.cc:767] Reaction with id 789 fired. Previously active action: 123 Now active action: 456
+[       OK ] RtclControllerFakeSessionTest.StrictValidationModeWithWrongActionExpectationsFails (2 ms)
+[ RUN      ] RtclControllerFakeSessionTest.FactoryRegistersPlannedTrajectory
+[       OK ] RtclControllerFakeSessionTest.FactoryRegistersPlannedTrajectory (1 ms)
+[----------] 60 tests from RtclControllerFakeSessionTest (109 ms total)
+
+[----------] Global test environment tear-down
+[==========] 60 tests from 1 test suite ran. (109 ms total)
+[  PASSED  ] 60 tests.
