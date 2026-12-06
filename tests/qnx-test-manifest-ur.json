@@ -44,6 +44,151 @@
         "forbidden_output": {},
         "idle_seconds": 0
       }
+    },
+    {
+      "path": "build/m19-tending/fault_kill_module.stripped",
+      "remote_name": "ur_module_simulator.stripped",
+      "sha256": "acd871428898cb4a84ff6e157a4db0721da721e32c93e4d75ac9ed44fde423a2",
+      "mode": "demo_probe",
+      "demo_probe": {
+        "timeout_seconds": 420,
+        "files": [
+          {
+            "path": "build/m19-tending/qnx_world_server.stripped",
+            "remote_name": "qnx_world_server.stripped",
+            "sha256": "55d7e21c8ecfcf5c16d4ef5a15d899ab8fe24f366e2c76ffc643837fb343abac",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_runtime.stripped",
+            "remote_name": "qnx_icon_runtime.stripped",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/ur5e_scene_object.gzf",
+            "remote_name": "ur5e_scene_object.gzf",
+            "sha256": "0ca47fbac041e214a3393ed6a2e2261b9c1cfa596243a8ba34f9c430bd9799fc",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_c_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_c_identifier.so",
+            "sha256": "28a85c029847c2b03408b3ee36cdffbf272c75ded5aa95e24c549fdcc02d08e4",
+            "kind": "lib"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_cpp_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_cpp_identifier.so",
+            "sha256": "df41230546cfab7ad352ec0ebc977114f5385d24e52f2da40f2ea7a03a29edbb",
+            "kind": "lib"
+          },
+          {
+            "path": "build/m19-tending/ur/ur_module_main.stripped",
+            "remote_name": "ur_module_main.stripped",
+            "sha256": "d329a912bf559f696a89b0340152f735b73140df4e7080735da5d00a03d67c46",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/ur/external_control.urscript",
+            "remote_name": "external_control.urscript",
+            "sha256": "eef73588a1be2be55facfe7d77982913ad9db010ca2a97101e5dd04371e1dc50",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/ur/rtde_output_recipe.txt",
+            "remote_name": "rtde_output_recipe.txt",
+            "sha256": "c820797529cef9dd14182810a83591008324d4dd75edab54b5720878371129e2",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/ur/rtde_input_recipe.txt",
+            "remote_name": "rtde_input_recipe.txt",
+            "sha256": "1ac41fe000a33c4b2314aa06df90f8d57716cd5045cb969b7ce7f5c1f8e8ba50",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/ur/qnx_ur_module.textproto",
+            "remote_name": "qnx_ur_module.textproto",
+            "sha256": "3077774a2154284aa937b87c2bb7826a7a0e735266f1832e2d85a4ac358da683",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/ur/qnx_icon_ur.textproto",
+            "remote_name": "qnx_icon_ur.textproto",
+            "sha256": "1f7a4036db1d6d621ae93a7d23495c1431097df893fea9fd60c0a0b9dbe11c5c",
+            "kind": "data"
+          }
+        ],
+        "services": [
+          {
+            "name": "world",
+            "binary": "qnx_world_server.stripped",
+            "args": [
+              "--scene_object_gzf=@DIR@/ur5e_scene_object.gzf"
+            ],
+            "preload": false,
+            "ready": "World server ready",
+            "ready_timeout": 20
+          },
+          {
+            "name": "module",
+            "binary": "ur_module_main.stripped",
+            "args": [
+              "--module_config_file=qnx_ur_module.textproto",
+              "--realtime=true",
+              "--logger_connection_timeout=0s",
+              "--grpc_server_port=50051"
+            ],
+            "preload": false,
+            "ready": "Running until receiving shutdown signal",
+            "ready_timeout": 90
+          },
+          {
+            "name": "icon",
+            "binary": "qnx_icon_runtime.stripped",
+            "args": [
+              "--config_pbtxt_file=qnx_icon_ur.textproto",
+              "--use_runtime_asset_fallback=false",
+              "--icon_server_port=8128"
+            ],
+            "preload": false,
+            "ready": "OperationalStateCommand enable finished",
+            "ready_timeout": 120
+          }
+        ],
+        "expected_output": {
+          "world": [
+            "World server ready"
+          ],
+          "module": [
+            "Connecting to robot on",
+            "Robot model:",
+            "Motion enabled"
+          ],
+          "icon": [
+            "Started ICON Server listening"
+          ]
+        },
+        "forbidden_output": {
+          "world": [
+            "Memory fault"
+          ],
+          "module": [
+            "Memory fault",
+            "not in RemoteControl",
+            "Timed out waiting for calibration data",
+            "Robot failed to enable within",
+            "Program failed to run within",
+            "Could not connect to dashboard",
+            "Error running hardware module"
+          ],
+          "icon": [
+            "Memory fault"
+          ]
+        },
+        "idle_seconds": 30
+      }
     }
   ]
 }

@@ -1,0 +1,106 @@
+From a433a14778fd7e2e6b3f3769582a5e670d34aa3c Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 13:42:41 -0500
+Subject: [PATCH] UR module: configurable file paths; fix unspecified
+ evaluation order handing the module a null realtime clock
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../icon/hal/hardware_module_main.cc          |  7 ++++--
+ .../universal_robots/config.proto             |  8 +++++++
+ .../universal_robots/ur_module.cc             | 23 +++++++++++++++++--
+ 3 files changed, 34 insertions(+), 4 deletions(-)
+
+diff --git a/intrinsic_control/intrinsic/icon/hal/hardware_module_main.cc b/intrinsic_control/intrinsic/icon/hal/hardware_module_main.cc
+index 79a4f7df..1db7defd 100644
+--- a/intrinsic_control/intrinsic/icon/hal/hardware_module_main.cc
++++ b/intrinsic_control/intrinsic/icon/hal/hardware_module_main.cc
+@@ -150,13 +150,16 @@ absl::StatusOr<HardwareModuleExitCode> ModuleMain(int argc, char** argv) {
+                     rt_scheduling_data.affinity_set.end()};
+     LOG(INFO) << "Creating hardware module with config:\n"
+               << hwm_main_config->module_config;
++    // Read the raw clock pointer before the unique_ptr is moved below: the
++    // order in which function arguments are evaluated is unspecified, and with
++    // GCC the move happened first, handing the module a null clock.
++    auto* const realtime_clock_ptr = rt_scheduling_data.realtime_clock.get();
+     runtime = intrinsic::icon::HardwareModuleRuntime::Create(
+         std::move(shm_manager),
+         intrinsic::icon::hardware_module_registry::CreateInstance(
+             intrinsic::icon::ModuleConfig(
+                 hwm_main_config->module_config, shared_memory_namespace,
+-                rt_scheduling_data.realtime_clock.get(),
+-                rt_scheduling_data.rt_thread_options),
++                realtime_clock_ptr, rt_scheduling_data.rt_thread_options),
+             std::move(rt_scheduling_data.realtime_clock)),
+         exit_code_promise);
+   } else {
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/config.proto b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/config.proto
+index 02ba8f16..8bfc9c38 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/config.proto
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/config.proto
+@@ -115,5 +115,13 @@ message UniversalRobotsModuleConfig {
+   optional FrictionCompensationScaleFactors
+       friction_compensation_scale_factors = 14;
+ 
++  // Optional overrides for files the module reads at start-up. When unset the
++  // built-in defaults are used (control script under /data/resources, RTDE
++  // recipes resolved through Bazel runfiles). Needed on targets that have no
++  // runfiles tree, such as QNX.
++  optional string script_file_path = 15;
++  optional string rtde_output_recipe_path = 16;
++  optional string rtde_input_recipe_path = 17;
++
+   reserved 3, 4, 5, 6, 7, 13;
+ }
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc
+index 312874b1..3ffd6ca0 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc
+@@ -698,6 +698,15 @@ absl::Status UniversalRobotsModule::LogToRobot(absl::string_view message) {
+   return absl::OkStatus();
+ }
+ 
++namespace {
++// Absolute paths (set explicitly in the module config) are used as given;
++// relative paths are Bazel runfiles paths.
++std::string ResolveFilePath(const std::string& path) {
++  if (!path.empty() && path[0] == '/') return path;
++  return PathResolver::ResolveRunfilesPath(path);
++}
++}  // namespace
++
+ // static
+ absl::StatusOr<UniversalRobotsModule::Config>
+ UniversalRobotsModule::Config::FromProto(
+@@ -713,6 +722,16 @@ UniversalRobotsModule::Config::FromProto(
+ 
+   config.calibration_checksum = proto_config.calibration_checksum();
+ 
++  if (proto_config.has_script_file_path()) {
++    config.script_file_path = proto_config.script_file_path();
++  }
++  if (proto_config.has_rtde_output_recipe_path()) {
++    config.output_recipe_path = proto_config.rtde_output_recipe_path();
++  }
++  if (proto_config.has_rtde_input_recipe_path()) {
++    config.input_recipe_path = proto_config.rtde_input_recipe_path();
++  }
++
+   if (proto_config.has_log_and_serve_calibration_data()) {
+     config.log_and_serve_calibration_data =
+         proto_config.log_and_serve_calibration_data();
+@@ -864,9 +883,9 @@ absl::Status UniversalRobotsModule::ConnectToRobot(const Config& config) {
+         .robot_ip = config.robot_ip,
+         .script_file = config.script_file_path,
+         .output_recipe =
+-            PathResolver::ResolveRunfilesPath(config.output_recipe_path),
++            ResolveFilePath(config.output_recipe_path),
+         .input_recipe =
+-            PathResolver::ResolveRunfilesPath(config.input_recipe_path),
++            ResolveFilePath(config.input_recipe_path),
+         .handle_program_state = absl::bind_front(
+             &UniversalRobotsModule::HandleRobotProgramState, this),
+         .headless_mode = config.headless_mode,
+-- 
+2.34.1
+

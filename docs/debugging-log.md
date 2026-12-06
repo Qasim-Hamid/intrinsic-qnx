@@ -720,3 +720,17 @@ If it still crashes: collect the core file and use `ntox86_64-gdb` on the host.
 - First soak attempt (`qnx_tests_20261206_095931.log`) failed in the client after 8 cycles: `INVALID_ARGUMENT: Too many reactions in session. Maximum allowed: 100`. Cause: the client used one ICON session for all cycles. Fix: one session per cycle (patch 0007); gripper/vise state is kept across cycles.
 - Result: 60 tending cycles complete (7.79 s each), ~112000 control cycles at 250 Hz, minimum headroom +719 us at every 10000-cycle report (no overrun line), rtmalloc: ICON still 9 start-up allocations (none in the cycle). All other entries and the 8 gtest suites passed, 0 failures. Runner raised caps for this: entry <= 1800 s, client <= 900 s.
 - Runner evidence on one VM (2 vCPU, KVM), not a long-duration or hardware result.
+
+## 2026-12-06: UR module against URSim, first runner attempt (`qnx_tests_20261206_130907.log`) - FAILED, root cause found
+- `ur_module_simulator.stripped` failed on all 3 attempts (exit 92; module exit status 1). The world server started. The module aborted in startup: `ur_module.cc:2376 Check failed: realtime_clock_ != nullptr ... the shared clock is not available.` No robot connection was attempted. The config was parsed correctly (`drives_realtime_clock: true` echoed in the log).
+- Root cause (read from source, `hal/hardware_module_main.cc:153-161`): `CreateInstance(ModuleConfig(..., rt_scheduling_data.realtime_clock.get(), ...), std::move(rt_scheduling_data.realtime_clock))` reads and moves the same unique_ptr within one call. Function-argument evaluation order is unspecified; GCC (qcc) evaluates right to left, so the move ran first and `.get()` returned null. Upstream bug (undefined evaluation order), not a QNX API gap; invisible so far because the loopback module does not drive the clock.
+- Fix: read the raw pointer into a local before the call (`auto* const realtime_clock_ptr`). Rebuilding `ur_module_main`; the next runner run decides whether the module now reaches the robot.
+- Harmless noise in the same log: runfiles error from the world server (the scene path is given explicitly), logger timeout warning (`--logger_connection_timeout=0s`).
+
+## 2026-12-06: UR module against URSim - PASSED on attempt 1 (runner `qnx_tests_20261206_133927.log`)
+Four runs were needed (fallback runner agent, manifest `tests/qnx-test-manifest-ur.json`):
+1. Module aborted: `realtime_clock_ != nullptr` check (unspecified argument evaluation order in `hardware_module_main.cc`, fixed: patch 0008).
+2. ICON rejected the config: the module drives the clock but ICON config lacked `hardware_module_that_drives_clock: "ur_module"` (config fix).
+3. ICON factory: required unused interfaces `standard/configurable/tool_digital_output_command` (config fix: `adio` part mapping the three outputs).
+4. PASSED (attempt 1, no failure markers, no memory fault). Verified in the attempt log: `Connecting to robot on 192.168.122.1`, `Robot model: UR5`, `Sending PowerOn Command`, `Sending BrakeRelease Command`, `Program is running and runtime_state is PLAYING`, `Motion enabled`, then a clean deactivation and exit statuses 0 for world, module and ICON.
+Observed, not fixed: 15 "Long duration of TickBlocking" warnings (1.5-2.1 ms against the 2 ms period) and one CyclicRead of 2.7 ms - timing through docker and the VM bridge is as expected not hard real time. Not exercised: any robot motion, the reverse interface under load, calibration checking (skipped, no checksum), the digital I/O.
