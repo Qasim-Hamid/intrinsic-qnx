@@ -9,6 +9,11 @@ SSH_KEY="${QNX_TEST_SSH_KEY:-$HOME/.ssh/qnx_test_ed25519}"
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd)
 MANIFEST="${QNX_TEST_MANIFEST:-$PROJECT_ROOT/tests/qnx-test-manifest.json}"
+# Only two manifests are approved (developer decision 2026-12-06): the full manifest and the small UR-integration manifest.
+case "$(realpath -m -- "$MANIFEST")" in
+  "$PROJECT_ROOT/tests/qnx-test-manifest.json"|"$PROJECT_ROOT/tests/qnx-test-manifest-ur.json") ;;
+  *) echo "ERROR: manifest is not an approved manifest: $MANIFEST" >&2; exit 2 ;;
+esac
 RESULTS_DIR="${QNX_TEST_RESULTS_DIR:-$PROJECT_ROOT/test-results}"
 REMOTE_DIR="/tmp/intrinsic-qnx-tests"
 TIMEOUT_SECONDS="${QNX_TEST_TIMEOUT_SECONDS:-120}"

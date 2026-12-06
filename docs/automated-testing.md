@@ -4,6 +4,10 @@ The repository-managed runner validates approved QNX test executables on the ded
 
 Target storage maintenance (authorized by the developer on 2026-12-06): the runner agent or fallback agent may run read-only size/status commands (`df`, `du`, `ls`, `pidin`) on the VM and may remove files and stale processes belonging to the runner in `/tmp/intrinsic-qnx-tests` (deployed binaries, libraries, demo logs, reports, `demo.pids`) to free space, reporting what it removed. Nothing outside that directory may be removed, and no other agent has target access. The runner script itself now empties `/tmp/intrinsic-qnx-tests` (keeping only `demo.pids`) at the start of every run with one fixed command, and logs `df` for that directory, so earlier deployments cannot fill the disk. Typical use of manual cleanup: after `No space left on device` during deployment (the VM's `/tmp` is on the 1.9 GB `/data` disk), clear the directory and re-run the runner.
 
+## Approved manifests
+
+Two manifests are approved (developer decision 2026-12-06): `tests/qnx-test-manifest.json` (default, full) and `tests/qnx-test-manifest-ur.json` (UR hardware-module integration, small, for fast iteration). Select the second with `QNX_TEST_MANIFEST=<absolute path>`; the script rejects every other path. Same target, same modes, same restrictions.
+
 ## Manifest
 
 `tests/qnx-test-manifest.json` uses schema version 2. Every entry contains an explicit `mode`:

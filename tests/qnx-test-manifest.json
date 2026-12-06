@@ -6,7 +6,7 @@
   },
   "tests": [
     {
-      "path": "intrinsic-core/bazel-bin/tests/qnx_workflow/qnx_realtime_privilege_probe",
+      "path": "build/m19-tending/qnx_realtime_privilege_probe",
       "remote_name": "qnx_realtime_privilege_probe",
       "sha256": "4cf96cafd8cf9760493002fd301bf9ffa884082847b69f4722bbc8dedd51ba4b",
       "mode": "json_probe",

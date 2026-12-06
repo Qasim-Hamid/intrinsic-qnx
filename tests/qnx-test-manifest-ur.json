@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "target": {
+    "host": "192.168.122.63",
+    "architecture": "x86_64"
+  },
+  "tests": [
+    {
+      "path": "build/m19-tending/rt_latency.qnx",
+      "remote_name": "rt_latency_idle.qnx",
+      "sha256": "9b5985711cd8c7c452960bf07806fa610c9d5099411219b6a8a3dc77b53dc6c6",
+      "mode": "demo_probe",
+      "demo_probe": {
+        "timeout_seconds": 120,
+        "files": [
+          {
+            "path": "build/m19-tending/rt_latency.qnx",
+            "remote_name": "rt_latency_idle.qnx",
+            "sha256": "9b5985711cd8c7c452960bf07806fa610c9d5099411219b6a8a3dc77b53dc6c6",
+            "kind": "exec"
+          }
+        ],
+        "services": [],
+        "client": {
+          "args": [
+            "--period_us",
+            "4000",
+            "--seconds",
+            "15",
+            "--cpu",
+            "1",
+            "--priority",
+            "50",
+            "--load",
+            "0"
+          ],
+          "timeout_seconds": 60
+        },
+        "expected_output": {
+          "client": [
+            "late_us min="
+          ]
+        },
+        "forbidden_output": {},
+        "idle_seconds": 0
+      }
+    }
+  ]
+}
