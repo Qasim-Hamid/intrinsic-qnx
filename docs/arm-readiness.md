@@ -30,3 +30,5 @@
 
 ## UR module against URSim: functional PASS (2026-12-06)
 The real Universal Robots hardware module (QNX build) with ICON on the VM connected to URSim over the bridge, powered on, released brakes, started the robot program and reached `Motion Enabled`; clean shutdown. Runner evidence: `test-results/qnx_tests_20261206_133927.log` (attempt 1). Two code changes were needed (patch 0008: configurable file paths, evaluation-order fix for the clock pointer) and three config corrections (see `docs/debugging-log.md`). Open: no motion commanded yet, timing warnings (not hard real time through docker), real robot untested.
+
+Update 2026-12-06 (later): a commanded motion also works. ICON on QNX drove the simulated UR5 through the real UR module: joint 1 moved +0.05 rad and back, arrival error 0.00002 rad (runner `test-results/qnx_tests_20261206_135808.log`, attempt 1). Timing warnings remain (500 Hz module through docker/bridge).

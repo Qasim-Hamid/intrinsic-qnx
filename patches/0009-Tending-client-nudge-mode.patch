@@ -1,0 +1,92 @@
+From fd68446b7e0044b29e935374d75f520536be82f7 Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 14:03:19 -0500
+Subject: [PATCH] Tending client: add --mode=nudge (small joint 1 move and
+ back)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ tests/qnx_workflow/qnx_tending_client.cc | 50 +++++++++++++++++++++++-
+ 1 file changed, 48 insertions(+), 2 deletions(-)
+
+diff --git a/tests/qnx_workflow/qnx_tending_client.cc b/tests/qnx_workflow/qnx_tending_client.cc
+index bdc8dcd4..34460a0a 100644
+--- a/tests/qnx_workflow/qnx_tending_client.cc
++++ b/tests/qnx_workflow/qnx_tending_client.cc
+@@ -33,11 +33,13 @@
+ #include "intrinsic/util/status/status_macros.h"
+ 
+ ABSL_FLAG(std::string, server, "127.0.0.1:8128", "ICON server address.");
+-ABSL_FLAG(std::string, mode, "status", "status or tend.");
++ABSL_FLAG(std::string, mode, "status", "status, nudge or tend.");
+ ABSL_FLAG(std::string, part, "arm", "Arm part used by --mode=tend.");
+ ABSL_FLAG(std::string, io_part, "adio",
+           "Digital I/O part for gripper and vise; empty to skip I/O steps.");
+ ABSL_FLAG(int, cycles, 1, "Number of tending cycles.");
++ABSL_FLAG(double, nudge_rad, 0.05,
++          "Joint 1 offset in radians for --mode=nudge (0 < |x| <= 0.2).");
+ 
+ namespace {
+ 
+@@ -215,13 +217,57 @@ absl::Status Tend(Client& client) {
+   return absl::OkStatus();
+ }
+ 
++// Moves joint 1 of the arm by --nudge_rad from where it is, checks it arrived,
++// then moves back and checks again. Small, fixed-size motion intended for first
++// motion tests against a simulated robot.
++absl::Status Nudge(Client& client) {
++  const double delta = absl::GetFlag(FLAGS_nudge_rad);
++  if (!std::isfinite(delta) || delta == 0.0 || std::fabs(delta) > 0.2) {
++    return absl::InvalidArgumentError("--nudge_rad must satisfy 0 < |x| <= 0.2");
++  }
++  const std::string part = absl::GetFlag(FLAGS_part);
++  INTR_ASSIGN_OR_RETURN(auto status, client.GetSinglePartStatus(part));
++  Waypoint start{"start", {}};
++  for (int i = 0; i < status.joint_states_size(); ++i) {
++    const double sensed = status.joint_states(i).position_sensed();
++    if (!std::isfinite(sensed)) {
++      return absl::InternalError(
++          absl::StrCat("joint ", i, " position is not finite"));
++    }
++    start.joints.push_back(sensed);
++  }
++  if (start.joints.empty()) {
++    return absl::FailedPreconditionError("part reports no joints");
++  }
++  Waypoint offset{"offset", start.joints};
++  offset.joints[0] += delta;
++  std::printf("nudging joint 1 of %s by %.3f rad\n", part.c_str(), delta);
++  INTR_ASSIGN_OR_RETURN(auto session, intrinsic::icon::Session::Start(
++                                          IconApi::NewStub(Connect()), {part}));
++  int64_t next_id = 1;
++  for (const Waypoint* goal : {&offset, &start}) {
++    const int64_t id = next_id++;
++    const std::vector<double> zero(goal->joints.size(), 0.0);
++    intrinsic::icon::ActionDescriptor move(
++        intrinsic::icon::PointToPointMoveInfo::kActionTypeName,
++        intrinsic::icon::ActionInstanceId(id), part);
++    move.WithFixedParams(
++        intrinsic::icon::CreatePointToPointMoveFixedParams(goal->joints, zero));
++    INTR_RETURN_IF_ERROR(RunUntil(
++        *session, move, intrinsic::icon::PointToPointMoveInfo::kIsSettled, id));
++    INTR_RETURN_IF_ERROR(CheckReached(client, part, *goal));
++  }
++  return session->End();
++}
++
+ absl::Status Run() {
+   Client client(IconApi::NewStub(Connect()));
+   INTR_RETURN_IF_ERROR(PrintStatus(client));
+   const std::string mode = absl::GetFlag(FLAGS_mode);
+   if (mode == "status") return absl::OkStatus();
++  if (mode == "nudge") return Nudge(client);
+   if (mode == "tend") return Tend(client);
+-  return absl::InvalidArgumentError("--mode must be status or tend");
++  return absl::InvalidArgumentError("--mode must be status, nudge or tend");
+ }
+ 
+ }  // namespace
+-- 
+2.34.1
+
