@@ -106,3 +106,21 @@ thread stack change (ICON log: "Default thread stack size: 4194304 bytes").
 - Not covered: 500 Hz, malloc guard (disabled in these configs), real hardware.
   Simulated arm only; waypoints not collision checked.
 
+## 2026-12-06: Milestone 18 tending demo at 500 Hz on QNX - functional pass, timing FAILED
+
+Developer-provided output (VM 192.168.122.64, `_500hz` configs, period 2000 us).
+
+- Functional: client `--mode=tend --cycles=3` passed (all waypoints 0.00000 rad,
+  all gripper/vise confirmations, cycle times 9.74 s, 7.70 s, 7.70 s). No crash.
+- Timing: NOT met. ICON "minimum headroom" -1696 us at cycles 10000, 20000 and
+  30000. Overruns: 592 (cycle 10000), 1075 (20000), 1253 (30000), i.e. about 4%
+  of cycles. Page faults 0.
+- Cycle anatomy from the "exceeded timeslice" lines: Before_update ~630 us and
+  Update ~1330-1480 us in the common case (about 2.0 ms, at the period); during
+  motion Update rises to ~2900 us (overrun ~1.5 ms). The module's own timing was
+  not logged.
+- Conclusion: on this VM (emulated, 2 CPUs; KVM use unverified) ICON needs about
+  2 ms per cycle, so 500 Hz is not sustainable; 100 Hz (headroom 3561 us of
+  10000 us) is the validated rate. Not a correctness failure.
+- Next: try 250 Hz (4000 us) with `qnx_*_tending_250hz.textproto`. Possible
+  causes of the 630 us Before_update and the motion spikes were not investigated.

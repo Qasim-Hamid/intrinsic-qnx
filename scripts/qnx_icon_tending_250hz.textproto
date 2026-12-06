@@ -1,0 +1,58 @@
+# IconMainConfig: UR5e arm part and digital I/O on the loopback module (simulated).
+# Needs qnx_world_server running at the address below.
+control_frequency_hz: 250
+hardware_module_read_write_timeout_seconds: 1
+disable_malloc_guard: true
+hardware_module_names: "loopback_module"
+realtime_core_override: 1
+intrinsic_runtime {
+  interfaces {
+    key: "grpc://intrinsic_proto.world.ObjectWorldService"
+    value { grpc { connection { address: "127.0.0.1:17081" } } }
+  }
+}
+services {
+  world_service_from_grpc { world_id: "world" }
+  kinematics_from_world_service: true
+}
+realtime_control_config {
+  parts_by_name {
+    key: "adio"
+    value {
+      part_type_name: "HalADIOPart"
+      safety_action_type_name: "intrinsic.empty"
+      config {
+        [type.googleapis.com/intrinsic_proto.icon.HalADIOPartConfig] {
+          digital_inputs {
+            interface { module_name: "loopback_module" interface_name: "digital_input_status" }
+            export_name: "inputs"
+          }
+          digital_outputs {
+            interface { module_name: "loopback_module" interface_name: "digital_output_command" }
+            export_name: "outputs"
+          }
+        }
+      }
+    }
+  }
+  parts_by_name {
+    key: "arm"
+    value {
+      part_type_name: "HalArmPart"
+      hardware_resource_name: "ur_module"
+      safety_action_type_name: "intrinsic.stop"
+      config {
+        [type.googleapis.com/intrinsic_proto.icon.HalArmPartConfig] {
+        joint_position_command: { module_name: "loopback_module" interface_name: "joint_position_command" }
+        joint_position_state: { module_name: "loopback_module" interface_name: "joint_position_state" }
+        joint_velocity_state: { module_name: "loopback_module" interface_name: "joint_velocity_state" }
+        joint_acceleration_state: { module_name: "loopback_module" interface_name: "joint_acceleration_state" }
+        payload_command: { module_name: "loopback_module" interface_name: "payload_command" }
+        payload_state: { module_name: "loopback_module" interface_name: "payload_state" }
+        joint_system_limits: { module_name: "loopback_module" interface_name: "joint_system_limits" }
+        }
+      }
+    }
+  }
+  safety_hardware_interface { module_name: "loopback_module" interface_name: "safety_status" }
+}

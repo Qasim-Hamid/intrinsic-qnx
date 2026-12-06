@@ -1,0 +1,15 @@
+# HardwareModuleConfig: 6-DOF loopback standing in for the robot driver.
+name: "loopback_module"
+module_config {
+  [type.googleapis.com/intrinsic_proto.icon.LoopbackConfig] {
+    num_dof: 6
+    advertise_system_limits_interface: true
+    digital_output_names: "gripper_close"
+    digital_output_names: "vise_close"
+    digital_input_names: "gripper_closed"
+    digital_input_names: "vise_closed"
+  }
+}
+control_frequency_hz: 250
+disable_malloc_guard: true
+realtime_cores: 1
