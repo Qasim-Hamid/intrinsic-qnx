@@ -1,0 +1,57 @@
+From 448f228375ad4b2e6ea70825a712f215a02cb8e3 Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 11:28:36 -0500
+Subject: [PATCH] Tending client: one ICON session per cycle (sessions allow at
+ most 100 reactions)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ tests/qnx_workflow/qnx_tending_client.cc | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/tests/qnx_workflow/qnx_tending_client.cc b/tests/qnx_workflow/qnx_tending_client.cc
+index 501bb064..bdc8dcd4 100644
+--- a/tests/qnx_workflow/qnx_tending_client.cc
++++ b/tests/qnx_workflow/qnx_tending_client.cc
+@@ -175,17 +175,20 @@ absl::Status Tend(Client& client) {
+   const std::string io_part = absl::GetFlag(FLAGS_io_part);
+   std::vector<std::string> parts = {part};
+   if (!io_part.empty()) parts.push_back(io_part);
+-  INTR_ASSIGN_OR_RETURN(auto session, intrinsic::icon::Session::Start(
+-                                          IconApi::NewStub(Connect()), parts));
+   int64_t next_id = 1;
+   // Outputs keep their last value across sessions: start from both open.
+   IoState io_state = {false, false};
+-  if (!io_part.empty()) {
+-    INTR_RETURN_IF_ERROR(SetAndConfirm(*session, io_part, io_state, next_id++));
+-  }
+   for (int cycle = 1; cycle <= absl::GetFlag(FLAGS_cycles); ++cycle) {
+     const absl::Time start = absl::Now();
+     std::printf("cycle %d\n", cycle);
++    // One ICON session per cycle: a session accepts at most 100 reactions, so
++    // a single long-lived session fails after about 8 cycles.
++    INTR_ASSIGN_OR_RETURN(auto session, intrinsic::icon::Session::Start(
++                                            IconApi::NewStub(Connect()), parts));
++    if (!io_part.empty()) {
++      INTR_RETURN_IF_ERROR(
++          SetAndConfirm(*session, io_part, io_state, next_id++));
++    }
+     for (const Waypoint& waypoint : TendingCycle()) {
+       const int64_t id = next_id++;
+       const std::vector<double> zero(waypoint.joints.size(), 0.0);
+@@ -205,10 +208,11 @@ absl::Status Tend(Client& client) {
+             SetAndConfirm(*session, io_part, io_state, next_id++));
+       }
+     }
++    INTR_RETURN_IF_ERROR(session->End());
+     std::printf("cycle %d complete in %.2f s\n", cycle,
+                 absl::ToDoubleSeconds(absl::Now() - start));
+   }
+-  return session->End();
++  return absl::OkStatus();
+ }
+ 
+ absl::Status Run() {
+-- 
+2.34.1
+

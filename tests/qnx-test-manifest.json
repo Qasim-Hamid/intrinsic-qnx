@@ -345,7 +345,7 @@
     {
       "path": "build/m19-tending/qnx_tending_client.stripped",
       "remote_name": "qnx_tending_client.stripped",
-      "sha256": "ee48aeda0edd7d6753e6157bad6b8717adf136624085298bdb0ab9eda63f77cd",
+      "sha256": "157a8d3778562300c60816528295a74036bf23769d37a98011955d7569419148",
       "mode": "demo_probe",
       "demo_probe": {
         "timeout_seconds": 280,
@@ -531,7 +531,7 @@
     {
       "path": "build/m19-tending/qnx_tending_client_250hz.stripped",
       "remote_name": "qnx_tending_client_250hz.stripped",
-      "sha256": "ee48aeda0edd7d6753e6157bad6b8717adf136624085298bdb0ab9eda63f77cd",
+      "sha256": "157a8d3778562300c60816528295a74036bf23769d37a98011955d7569419148",
       "mode": "demo_probe",
       "demo_probe": {
         "timeout_seconds": 290,
@@ -886,7 +886,7 @@
     {
       "path": "build/m19-tending/qnx_tending_client_500hz.stripped",
       "remote_name": "qnx_tending_client_500hz.stripped",
-      "sha256": "ee48aeda0edd7d6753e6157bad6b8717adf136624085298bdb0ab9eda63f77cd",
+      "sha256": "157a8d3778562300c60816528295a74036bf23769d37a98011955d7569419148",
       "mode": "demo_probe",
       "demo_probe": {
         "timeout_seconds": 290,
@@ -1388,6 +1388,193 @@
           "after_seconds": 10,
           "signal": "STOP"
         }
+      }
+    },
+    {
+      "path": "build/m19-tending/qnx_tending_client_250hz_soak.stripped",
+      "remote_name": "qnx_tending_client_250hz_soak.stripped",
+      "sha256": "157a8d3778562300c60816528295a74036bf23769d37a98011955d7569419148",
+      "mode": "demo_probe",
+      "demo_probe": {
+        "timeout_seconds": 800,
+        "files": [
+          {
+            "path": "build/m19-tending/qnx_world_server.stripped",
+            "remote_name": "qnx_world_server.stripped",
+            "sha256": "55d7e21c8ecfcf5c16d4ef5a15d899ab8fe24f366e2c76ffc643837fb343abac",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/loopback_hardware_module_main.stripped",
+            "remote_name": "loopback_hardware_module_main.stripped",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_runtime.stripped",
+            "remote_name": "qnx_icon_runtime.stripped",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/ur5e_scene_object.gzf",
+            "remote_name": "ur5e_scene_object.gzf",
+            "sha256": "0ca47fbac041e214a3393ed6a2e2261b9c1cfa596243a8ba34f9c430bd9799fc",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_c_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_c_identifier.so",
+            "sha256": "28a85c029847c2b03408b3ee36cdffbf272c75ded5aa95e24c549fdcc02d08e4",
+            "kind": "lib"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_cpp_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_cpp_identifier.so",
+            "sha256": "df41230546cfab7ad352ec0ebc977114f5385d24e52f2da40f2ea7a03a29edbb",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/librtmalloc.so",
+            "remote_name": "librtmalloc.so",
+            "sha256": "583ffb2b55fc00b33c34e1d531fe40ffd5453738ee23d7df5c2e6b95c7af9f28",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libbacktrace.so.1",
+            "remote_name": "libbacktrace.so.1",
+            "sha256": "f1f02d2722223e9c2735a9b77e2fb8380ffbfca55833f71df7bb36895c2b31bd",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind-nto.so.0",
+            "remote_name": "libunwind-nto.so.0",
+            "sha256": "2cce57e1794b11064a8c28cac0f8117fa7338391ed771232af676f9d0046d885",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind-x86_64.so.8",
+            "remote_name": "libunwind-x86_64.so.8",
+            "sha256": "7e8f1959578ff33014290164513166bcbd67436c48e744c3af48d04970f36297",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind.so.8",
+            "remote_name": "libunwind.so.8",
+            "sha256": "5814a901797558530d753ca2752b8eb11ef14d87244e4ae40dd16e19df2c6f43",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/liblzma.so.5",
+            "remote_name": "liblzma.so.5",
+            "sha256": "62b8c1506f1fd52d463cce31f123728decf59b10588d9090b96e8f61358363f7",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libz.so.2",
+            "remote_name": "libz.so.2",
+            "sha256": "7b3ce3b30f5ef851aab82493960225562cfabac680daa25bcd00b372e687f367",
+            "kind": "lib"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_tending_250hz.textproto",
+            "remote_name": "qnx_icon_tending_250hz.textproto",
+            "sha256": "525f948a06e01f612a292d0898a7773f7a5fcb428b0baead7d25aa2eb6ab8e04",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/qnx_loopback_module_tending_250hz.textproto",
+            "remote_name": "qnx_loopback_module_tending_250hz.textproto",
+            "sha256": "781d7086251d5e80901a0955d3b073c0a1d017f55a64249c01b4fc5bcb0f1e9f",
+            "kind": "data"
+          }
+        ],
+        "preload": "librtmalloc.so",
+        "services": [
+          {
+            "name": "world",
+            "binary": "qnx_world_server.stripped",
+            "args": [
+              "--scene_object_gzf=@DIR@/ur5e_scene_object.gzf"
+            ],
+            "preload": false,
+            "ready": "World server ready",
+            "ready_timeout": 20
+          },
+          {
+            "name": "module",
+            "binary": "loopback_hardware_module_main.stripped",
+            "args": [
+              "--module_config_file=qnx_loopback_module_tending_250hz.textproto",
+              "--realtime=true",
+              "--logger_connection_timeout=0s",
+              "--grpc_server_port=50051"
+            ],
+            "preload": true,
+            "report": "rt_module.txt",
+            "ready": "Running until receiving shutdown signal",
+            "ready_timeout": 20
+          },
+          {
+            "name": "icon",
+            "binary": "qnx_icon_runtime.stripped",
+            "args": [
+              "--config_pbtxt_file=qnx_icon_tending_250hz.textproto",
+              "--use_runtime_asset_fallback=false",
+              "--icon_server_port=8128"
+            ],
+            "preload": true,
+            "report": "rt_icon.txt",
+            "ready": "OperationalStateCommand enable finished",
+            "ready_timeout": 45
+          }
+        ],
+        "client": {
+          "args": [
+            "--mode=tend",
+            "--cycles=60"
+          ],
+          "timeout_seconds": 600
+        },
+        "expected_output": {
+          "world": [
+            "World server ready"
+          ],
+          "module": [
+            "Motion Enabled"
+          ],
+          "icon": [
+            "Started ICON Server listening"
+          ],
+          "module.report": [
+            "rtmalloc report"
+          ],
+          "icon.report": [
+            "rtmalloc report"
+          ],
+          "client": [
+            "cycle 60 complete",
+            "OK"
+          ]
+        },
+        "forbidden_output": {
+          "world": [
+            "Memory fault"
+          ],
+          "module": [
+            "Memory fault"
+          ],
+          "icon": [
+            "Memory fault"
+          ],
+          "icon.report": [
+            "stacks captured 0,"
+          ],
+          "module.report": [
+            "stacks captured 0,"
+          ]
+        },
+        "idle_seconds": 0
       }
     }
   ]

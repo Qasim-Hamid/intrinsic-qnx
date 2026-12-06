@@ -715,3 +715,8 @@ If it still crashes: collect the core file and use `ntox86_64-gdb` on the host.
 - Fix (`binary_futex_qnx.cc`, patch 0006): robust process-shared mutex (`EOWNERDEAD` -> `pthread_mutex_consistent`), `pthread_mutex_timedlock` bounded by the wait deadline (100 ms for Post/TryWait/Close).
 - After the fix: STOP case: ICON shuts down 100 ms after the failure (`Async call of TryDeactivate ... timed out`), exits 0 on SIGTERM; all 8 gtest suites incl. shared-memory/lockstep PASSED, 0 failures. 250 Hz: min headroom +896 us; 500 Hz: 48 overruns by cycle 20000 (unchanged).
 - Runner now empties its own `/tmp/intrinsic-qnx-tests` (except `demo.pids`) before each run after a disk-full failure (`qnx_tests_20261206_09xxxx`: target `/data` 1.9 GB).
+
+## 2026-12-06: 10-minute soak at 250 Hz passed (runner `qnx_tests_20261206_110607.log`, attempt 1)
+- First soak attempt (`qnx_tests_20261206_095931.log`) failed in the client after 8 cycles: `INVALID_ARGUMENT: Too many reactions in session. Maximum allowed: 100`. Cause: the client used one ICON session for all cycles. Fix: one session per cycle (patch 0007); gripper/vise state is kept across cycles.
+- Result: 60 tending cycles complete (7.79 s each), ~112000 control cycles at 250 Hz, minimum headroom +719 us at every 10000-cycle report (no overrun line), rtmalloc: ICON still 9 start-up allocations (none in the cycle). All other entries and the 8 gtest suites passed, 0 failures. Runner raised caps for this: entry <= 1800 s, client <= 900 s.
+- Runner evidence on one VM (2 vCPU, KVM), not a long-duration or hardware result.

@@ -225,7 +225,7 @@ for row in "${TESTS[@]}"; do
         def chk: type == "string" and length > 0 and length < 200 and (test("[\u0001-\u001f]") | not) and (contains("\\") | not);
         def secs($max): type == "number" and . >= 0 and . <= $max and . == floor;
         (keys - ["timeout_seconds","files","preload","services","client","idle_seconds","fault","expected_output","forbidden_output"]) == []
-        and (.timeout_seconds | secs(300) and . > 0)
+        and (.timeout_seconds | secs(1800) and . > 0)
         and (.files | type == "array" and length > 0 and all(.[]; type == "object" and (.path | type == "string") and (.remote_name | name) and (.sha256 | type == "string") and (.kind | IN("exec","lib","data"))))
         and ((.preload // "") as $p | $p == "" or ([.files[] | select(.kind == "lib" and .remote_name == $p)] | length == 1))
         and ([.files[] | select(.kind == "exec") | .remote_name] as $ex | [.files[].remote_name] as $fn
@@ -239,7 +239,7 @@ for row in "${TESTS[@]}"; do
                  and (.ready | txt) and (.ready_timeout | secs(180) and . >= 1))))
         and ((.services | map(.name) | length) == (.services | map(.name) | unique | length))
         and (([.services[] | select(.preload)] | length) == 0 or (.preload // "") != "")
-        and ((.client // {args: []}) | (.args | type == "array" and all(.[]; tok)) and ((.timeout_seconds // 1) | secs(180) and . >= 1))
+        and ((.client // {args: []}) | (.args | type == "array" and all(.[]; tok)) and ((.timeout_seconds // 1) | secs(900) and . >= 1))
         and ((.idle_seconds // 0) | secs(120))
         and ([.services[].name] as $sn | (.fault // null) | . == null or ((keys - ["service","after_seconds","signal"]) == [] and (.signal | IN("KILL","STOP")) and (.after_seconds | secs(120) and . >= 1) and (.service as $s | any($sn[]; . == $s))))
         and ((.expected_output // {}) | length > 0)
