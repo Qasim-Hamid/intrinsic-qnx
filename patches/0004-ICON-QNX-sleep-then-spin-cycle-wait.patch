@@ -1,0 +1,73 @@
+From 84565c784320ab4c67387077296aaa0dae9c5ad7 Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 03:58:32 -0500
+Subject: [PATCH] ICON: sleep-then-spin cycle wait on QNX (1 ms timer tick)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../intrinsic/icon/server/main_loop.cc        | 38 +++++++++++++++++++
+ 1 file changed, 38 insertions(+)
+
+diff --git a/intrinsic_control/intrinsic/icon/server/main_loop.cc b/intrinsic_control/intrinsic/icon/server/main_loop.cc
+index 0c26f9b3..bc127749 100644
+--- a/intrinsic_control/intrinsic/icon/server/main_loop.cc
++++ b/intrinsic_control/intrinsic/icon/server/main_loop.cc
+@@ -15,8 +15,11 @@
+ #include "intrinsic/icon/server/main_loop.h"
+ 
+ #include <sys/types.h>
++#include <time.h>
+ #include <unistd.h>
+ 
++#include <algorithm>
++#include <cerrno>
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstdlib>
+@@ -454,8 +457,43 @@ RealtimeStatus MainLoop::FinishCycle(const TimeSlice& time_slice) {
+     } else {
+       // Blocking behavior is intended here.
+       [this]() INTRINSIC_SUPPRESS_REALTIME_CHECK {
++#if defined(__QNXNTO__)
++        // QNX timers fire on the 1 ms system tick (ClockPeriod() is not
++        // adjustable here), so sleeping to the deadline wakes 0.5-0.9 ms late
++        // and eats the cycle's headroom (tests/rt_bench/rt_latency on the QNX
++        // VM: 0.5-0.9 ms late; sleep-then-spin: 0.1 us). Sleep (absolute
++        // CLOCK_MONOTONIC timer) until shortly before the deadline, then spin.
++        // The spin window is at most half the period so low-rate threads still
++        // get CPU time, and the spin is bounded in real time in case the
++        // injected Clock does not advance.
++        const double period_ns = ToDoubleNanoseconds(cycle_period_);
++        const double spin_ns = std::min(1.5e6, period_ns / 2);
++        const double remaining_ns =
++            ToDoubleNanoseconds(cycle_end_ - Clock::now());
++        timespec start;
++        clock_gettime(CLOCK_MONOTONIC, &start);
++        const int64_t start_ns = start.tv_sec * 1000000000LL + start.tv_nsec;
++        if (remaining_ns > spin_ns) {
++          const int64_t wake_ns =
++              start_ns + static_cast<int64_t>(remaining_ns - spin_ns);
++          const timespec wake{static_cast<time_t>(wake_ns / 1000000000LL),
++                              static_cast<long>(wake_ns % 1000000000LL)};
++          while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &wake,
++                                 nullptr) == EINTR) {
++          }
++        }
++        const int64_t give_up_ns =
++            start_ns + static_cast<int64_t>(std::max(remaining_ns, 0.0)) +
++            1000000LL;
++        while (ToDoubleNanoseconds(cycle_end_ - Clock::now()) > 0) {
++          timespec now;
++          clock_gettime(CLOCK_MONOTONIC, &now);
++          if (now.tv_sec * 1000000000LL + now.tv_nsec > give_up_ns) break;
++        }
++#else
+         absl::SleepFor(
+             absl::Nanoseconds(ToDoubleNanoseconds(cycle_end_ - Clock::now())));
++#endif
+       }();
+ 
+       // Ideally, the next cycle should start one tick after the last cycle.
+-- 
+2.34.1
+

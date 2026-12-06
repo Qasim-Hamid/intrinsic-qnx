@@ -35,6 +35,7 @@
 
 #ifdef __QNXNTO__
 #include <backtrace.h>
+#include <libunwind.h>
 #else
 #include <execinfo.h>
 #endif
@@ -58,6 +59,8 @@ typedef struct {
 static Site g_sites[kSites];
 static atomic_int g_nsites;
 static atomic_ulong g_total;
+static atomic_ulong g_stack_ok;     // allocations whose call stack was captured
+static atomic_ulong g_stack_empty;  // allocations where stack capture returned nothing
 static atomic_ulong g_dropped;  // new call sites that did not fit the table
 static atomic_ulong g_checked;  // allocations seen on realtime threads
 static int g_min_prio = 30;
@@ -141,14 +144,20 @@ static void record(const char* op, size_t size) {
   uintptr_t frames[kFrames + 2];
   int n = 0;
 #ifdef __QNXNTO__
-  bt_accessor_t acc;
-  if (bt_init_accessor(&acc, BT_SELF) == 0) {
-    n = btl_get_backtrace(&acc, (bt_addr_t*)frames, kFrames + 2);
-    bt_release_accessor(&acc);
+  // libunwind first; libbacktrace as a fallback (btl_get_backtrace is not exported by the SDK).
+  n = unw_backtrace((void**)frames, kFrames + 2);
+  if (n <= 0) {
+    n = 0;
+    bt_accessor_t acc;
+    if (bt_init_accessor(&acc, BT_SELF) == 0) {
+      n = bt_get_backtrace(&acc, (bt_addr_t*)frames, kFrames + 2);
+      bt_release_accessor(&acc);
+    }
   }
 #else
   n = backtrace((void**)frames, kFrames + 2);
 #endif
+  if (n > 0) atomic_fetch_add(&g_stack_ok, 1); else atomic_fetch_add(&g_stack_empty, 1);
   int skip = n > 2 ? 2 : 0;  // drop this function and the hook
   int use = n - skip;
   if (use > kFrames) use = kFrames;
@@ -280,9 +289,10 @@ static void report(void) {
   char buf[512];
   int n = snprintf(buf, sizeof buf,
                    "\n==== rtmalloc report: %lu realtime allocations at %d call sites "
-                   "(%lu checked, %lu sites dropped, min prio %d) ====\n",
+                   "(%lu checked, %lu sites dropped, min prio %d, stacks captured %lu, empty %lu) ====\n",
                    atomic_load(&g_total), atomic_load(&g_nsites),
-                   atomic_load(&g_checked), atomic_load(&g_dropped), g_min_prio);
+                   atomic_load(&g_checked), atomic_load(&g_dropped), g_min_prio,
+                   atomic_load(&g_stack_ok), atomic_load(&g_stack_empty));
   say(buf);
   (void)n;
   int total = atomic_load(&g_nsites);

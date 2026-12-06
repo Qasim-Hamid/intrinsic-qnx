@@ -56,6 +56,7 @@ long long Ns(const timespec& t) { return t.tv_sec * 1000000000LL + t.tv_nsec; }
 int main(int argc, char** argv) {
   long period_us = 2000, seconds = 60;
   int cpu = 1, load = 0, priority = 45;
+  long tick_us = 0, spin_us = 0;
   for (int i = 1; i + 1 < argc; i += 2) {
     const long v = std::atol(argv[i + 1]);
     if (!std::strcmp(argv[i], "--period_us")) period_us = v;
@@ -63,10 +64,24 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(argv[i], "--cpu")) cpu = v;
     else if (!std::strcmp(argv[i], "--load")) load = v;
     else if (!std::strcmp(argv[i], "--priority")) priority = v;
+    else if (!std::strcmp(argv[i], "--tick_us")) tick_us = v;
+    else if (!std::strcmp(argv[i], "--spin_us")) spin_us = v;
     else { std::fprintf(stderr, "unknown option %s\n", argv[i]); return 2; }
   }
   if (period_us <= 0 || seconds <= 0 || cpu < 0 || cpu > 31) return 2;
 
+#if defined(__QNXNTO__)
+  if (tick_us > 0) {
+    _clockperiod np{};
+    np.nsec = static_cast<uint32_t>(tick_us * 1000);
+    np.fract = 0;
+    std::printf("ClockPeriod(%ld us) = %d\n", tick_us,
+                ClockPeriod(CLOCK_REALTIME, &np, nullptr, 0));
+    _clockperiod cur{};
+    ClockPeriod(CLOCK_REALTIME, nullptr, &cur, 0);
+    std::printf("tick now %u ns\n", cur.nsec);
+  }
+#endif
   // Load threads start first, so they stay at normal priority on any CPU.
   std::vector<std::thread> workers;
   for (int i = 0; i < load; ++i) workers.emplace_back(Load);
@@ -86,8 +101,21 @@ int main(int argc, char** argv) {
     long long target = Ns(next) + period_us * 1000LL;
     next.tv_sec = target / 1000000000LL;
     next.tv_nsec = target % 1000000000LL;
-    while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, nullptr) ==
-           EINTR) {
+    if (spin_us > 0) {  // Sleep until spin_us before the deadline, then spin.
+      long long early = target - spin_us * 1000LL;
+      timespec e{static_cast<time_t>(early / 1000000000LL),
+                 static_cast<long>(early % 1000000000LL)};
+      while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &e, nullptr) ==
+             EINTR) {
+      }
+      timespec t;
+      do {
+        clock_gettime(CLOCK_MONOTONIC, &t);
+      } while (Ns(t) < target);
+    } else {
+      while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, nullptr) ==
+             EINTR) {
+      }
     }
     timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);

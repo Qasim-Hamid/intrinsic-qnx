@@ -596,3 +596,19 @@ Host (Linux, not QNX evidence): loopback 2/2, shared memory 2/2 and 4/4 tests
 passed; end-to-end tending run completed 2 cycles.
 
 Runtime: the 9 tests above passed on the QNX VM via the approved runner (`test-results/qnx_tests_20261205_223319.log`).
+
+## 2026-12-06: approved runner on the VM at 192.168.122.63
+- The runner pin was moved from .64 to .63 (script, manifest, CLAUDE.md, agent file, docs) after the developer moved the VM.
+- `qnx-test-runner` refused: its definition is loaded at session start and still said .64. At the developer's direct instruction in chat, a one-off general-purpose agent ran only `scripts/qnx-test-runner.sh`.
+- Result: Attempt 1/3, `RESULT: PASSED` (reported by the agent; the log file itself has no RESULT line). Log `test-results/qnx_tests_20261206_003157.log`, manifest SHA256 2217b8d3...; checked in the log: 8 gtest suites `[  PASSED  ]`, 0 `[  FAILED`.
+- Notes: the script prints `realpath` errors for stale `build/m8-ipc-output` and `build/omts-demo-output` paths (no effect on the result); the RTCL fake-session warning about `not_trigger` is expected log noise, not a failure.
+- New `qnx-test-runner` sessions load the .63 definition.
+
+## 2026-12-06: second approved runner run on .63 (fallback agent)
+- Log `test-results/qnx_tests_20261206_003505.log`, manifest SHA256 2217b8d3...; attempt 1/3, `RESULT: PASSED`, exit 0 (as reported by the agent). Checked in the log: 8 gtest suites PASSED, 0 FAILED; `malloc_guard` probe `EXPECTED_UNSUPPORTED` (stub guard, expected). Same `realpath` warnings for the two stale output dirs as before.
+- This run does not test allocations in the realtime loop; that needs the rtmalloc checks (`build/m19-tending/RTMALLOC.md`), which the runner cannot execute.
+
+## 2026-12-06: runner `preload_probe` mode and rtmalloc self-test on .63
+- New runner mode `preload_probe` (see `docs/automated-testing.md`), independently reviewed; manifest entry `rtmalloc_self_test` runs `build/rtmalloc/rtmalloc_test` under `LD_PRELOAD=librtmalloc.so` with the unwind libraries staged.
+- Final run `test-results/qnx_tests_20261206_004414.log`: attempt 1/3, `RESULT: PASSED`, exit 0 (as reported by the fallback agent). Checked in the log: no ASSERTION_FAILURE/RUNTIME_FAILURE/TIMEOUT, 8 gtest suites PASSED, 0 FAILED. The report attributes 7 allocations at 2 call sites (`malloc x6`, `calloc x1`) to thread `rt-loop` only; thread `worker` is absent.
+- Evidence level: the allocation checker works on QNX (loads with its libraries, classifies by thread name, reports call sites). It says nothing yet about allocations in the ICON/module realtime loops. Earlier runs the same day failed for missing libunwind libraries, a missing `btl_get_backtrace` symbol, and an over-strict test assertion; see `docs/debugging-log.md`.
