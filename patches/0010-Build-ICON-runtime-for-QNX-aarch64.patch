@@ -1,0 +1,217 @@
+From 61464a9c1ee531d59b4c9b3ef9c690ec4051f7b1 Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 15:24:52 -0500
+Subject: [PATCH] Build ICON runtime for QNX aarch64: Rust toolchain/triple
+ mapping, qnx800 platform constraint, getrandom 0.2.17 patch
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ intrinsic/production/external/patches/BUILD   |  1 +
+ .../patches/getrandom-0.2.17-qnx.patch        | 24 ++++++++++++
+ .../zenoh-c-qnx-platform-triples.patch        | 39 ++++++++++++++++++-
+ qnx_toolchain/BUILD.bazel                     |  4 ++
+ qnx_toolchain/qnx-rustc-linker-aarch64.sh     |  2 +
+ qnx_toolchain/qnx-rustc-wrapper.sh            |  8 +++-
+ qnx_toolchain/qnx_rust_sdk.bzl                |  2 +
+ 7 files changed, 76 insertions(+), 4 deletions(-)
+ create mode 100644 intrinsic/production/external/patches/getrandom-0.2.17-qnx.patch
+ create mode 100755 qnx_toolchain/qnx-rustc-linker-aarch64.sh
+
+diff --git a/intrinsic/production/external/patches/BUILD b/intrinsic/production/external/patches/BUILD
+index 8f29d0c2..6356ffca 100644
+--- a/intrinsic/production/external/patches/BUILD
++++ b/intrinsic/production/external/patches/BUILD
+@@ -34,6 +34,7 @@ exports_files([
+     "zstd-qnx-no-asm.patch",
+     "zenoh-c-qnx-platform-triples.patch",
+     "getrandom-qnx.patch",
++    "getrandom-0.2.17-qnx.patch",
+     "zenoh-c-qnx-socket2-0.5.10.patch",
+     "zenoh-c-libc-qnx.patch",
+     "zenoh-c-qnx-rust-deps.patch",
+diff --git a/intrinsic/production/external/patches/getrandom-0.2.17-qnx.patch b/intrinsic/production/external/patches/getrandom-0.2.17-qnx.patch
+new file mode 100644
+index 00000000..6564ba34
+--- /dev/null
++++ b/intrinsic/production/external/patches/getrandom-0.2.17-qnx.patch
+@@ -0,0 +1,24 @@
++diff --git a/src/lib.rs b/src/lib.rs
++--- a/src/lib.rs
+++++ b/src/lib.rs
++@@ -235,7 +235,7 @@
++ // The function MUST NOT ever write uninitialized bytes into `dest`,
++ // regardless of what value it returns.
++ cfg_if! {
++-    if #[cfg(any(target_os = "haiku", target_os = "redox", target_os = "nto", target_os = "aix"))] {
+++    if #[cfg(any(target_os = "haiku", target_os = "redox", target_os = "qnx", target_os = "nto", target_os = "aix"))] {
++         mod util_libc;
++         #[path = "use_file.rs"] mod imp;
++     } else if #[cfg(any(
++diff --git a/src/util_libc.rs b/src/util_libc.rs
++--- a/src/util_libc.rs
+++++ b/src/util_libc.rs
++@@ -19,7 +19,7 @@
++         use libc::__error as errno_location;
++     } else if #[cfg(target_os = "haiku")] {
++         use libc::_errnop as errno_location;
++-    } else if #[cfg(target_os = "nto")] {
+++    } else if #[cfg(any(target_os = "nto", target_os = "qnx"))] {
++         use libc::__get_errno_ptr as errno_location;
++     } else if #[cfg(any(all(target_os = "horizon", target_arch = "arm"), target_os = "vita"))] {
++         extern "C" {
+diff --git a/intrinsic/production/external/patches/zenoh-c-qnx-platform-triples.patch b/intrinsic/production/external/patches/zenoh-c-qnx-platform-triples.patch
+index 299b8447..4508b769 100644
+--- a/intrinsic/production/external/patches/zenoh-c-qnx-platform-triples.patch
++++ b/intrinsic/production/external/patches/zenoh-c-qnx-platform-triples.patch
+@@ -2,7 +2,7 @@ diff --git a/MODULE.bazel b/MODULE.bazel
+ index a30030c..01a6424 100644
+ --- a/MODULE.bazel
+ +++ b/MODULE.bazel
+-@@ -53,12 +53,127 @@ crate.from_cargo(
++@@ -53,12 +53,133 @@ crate.from_cargo(
+          "x86_64-apple-darwin",
+          "aarch64-unknown-linux-gnu",
+          "x86_64-unknown-linux-gnu",
+@@ -34,6 +34,12 @@ index a30030c..01a6424 100644
+ +)
+ +crate.annotation(
+ +    crate = "getrandom",
+++    version = "0.2.17",
+++    patch_args = ["-p1"],
+++    patches = ["//:getrandom-0.2.17-qnx.patch"],
+++)
+++crate.annotation(
+++    crate = "getrandom",
+ +    version = "0.3.4",
+ +    patch_args = ["-p1"],
+ +    patches = ["//:getrandom-qnx.patch"],
+@@ -130,7 +136,7 @@ index a30030c..01a6424 100644
+  
+  # Cargo-derived features are resolved by rules_rs. These annotations add only
+  # the extra non-default features used by the Bazel zenoh-c and opaque-types
+-@@ -87,7 +202,11 @@ crate.annotation(
++@@ -87,7 +208,11 @@ crate.annotation(
+  crate.annotation(
+      crate = "zenoh-shm",
+      patch_args = ["-p1"],
+@@ -171,6 +177,35 @@ index 0000000..ec9605b
+ +                     target_family = "wasm"
+ +                 ), ".init_array"],
+ +                 [target_vendor = "apple", "__DATA,__mod_init_func"],
++diff --git a/getrandom-0.2.17-qnx.patch b/getrandom-0.2.17-qnx.patch
++new file mode 100644
++--- /dev/null
+++++ b/getrandom-0.2.17-qnx.patch
++@@ -0,0 +1,24 @@
+++diff --git a/src/lib.rs b/src/lib.rs
+++--- a/src/lib.rs
++++++ b/src/lib.rs
+++@@ -235,7 +235,7 @@
+++ // The function MUST NOT ever write uninitialized bytes into `dest`,
+++ // regardless of what value it returns.
+++ cfg_if! {
+++-    if #[cfg(any(target_os = "haiku", target_os = "redox", target_os = "nto", target_os = "aix"))] {
++++    if #[cfg(any(target_os = "haiku", target_os = "redox", target_os = "qnx", target_os = "nto", target_os = "aix"))] {
+++         mod util_libc;
+++         #[path = "use_file.rs"] mod imp;
+++     } else if #[cfg(any(
+++diff --git a/src/util_libc.rs b/src/util_libc.rs
+++--- a/src/util_libc.rs
++++++ b/src/util_libc.rs
+++@@ -19,7 +19,7 @@
+++         use libc::__error as errno_location;
+++     } else if #[cfg(target_os = "haiku")] {
+++         use libc::_errnop as errno_location;
+++-    } else if #[cfg(target_os = "nto")] {
++++    } else if #[cfg(any(target_os = "nto", target_os = "qnx"))] {
+++         use libc::__get_errno_ptr as errno_location;
+++     } else if #[cfg(any(all(target_os = "horizon", target_arch = "arm"), target_os = "vita"))] {
+++         extern "C" {
+ diff --git a/getrandom-0.4.3-qnx.patch b/getrandom-0.4.3-qnx.patch
+ new file mode 100644
+ index 0000000..7c6ddc3
+diff --git a/qnx_toolchain/BUILD.bazel b/qnx_toolchain/BUILD.bazel
+index 2c11b92a..eb981a3b 100644
+--- a/qnx_toolchain/BUILD.bazel
++++ b/qnx_toolchain/BUILD.bazel
+@@ -38,14 +38,17 @@ declare_rustc_toolchains(
+     # select the separately registered 1.89 toolchain causes rustc E0514.
+     rust_std = {
+         "x86_64-pc-nto-qnx800": "@qnx_rust_sdk//:rust_std-x86_64-pc-nto-qnx800",
++        "aarch64-unknown-nto-qnx800": "@qnx_rust_sdk//:rust_std-aarch64-unknown-nto-qnx800",
+         "x86_64-unknown-linux-gnu": "@qnx_rust_sdk//:rust_std-x86_64-unknown-linux-gnu",
+     },
+     target_triples = [
+         "x86_64-pc-nto-qnx800",
++        "aarch64-unknown-nto-qnx800",
+         "x86_64-unknown-linux-gnu",
+     ],
+     extra_rustc_flags = {
+         "x86_64-pc-nto-qnx800": ["-C", "linker=/home/qachee/qnx-hackathon/intrinsic-qnx/intrinsic-core/qnx_toolchain/qnx-rustc-linker.sh"],
++        "aarch64-unknown-nto-qnx800": ["-C", "linker=/home/qachee/qnx-hackathon/intrinsic-qnx/intrinsic-core/qnx_toolchain/qnx-rustc-linker-aarch64.sh"],
+     },
+ )
+ 
+@@ -141,6 +144,7 @@ platform(
+     constraint_values = [
+         "@platforms//os:qnx",
+         "@platforms//cpu:aarch64",
++        "@rules_rs//rs/platforms/constraints:qnx800",
+     ],
+     parents = ["@platforms//host"],
+ )
+diff --git a/qnx_toolchain/qnx-rustc-linker-aarch64.sh b/qnx_toolchain/qnx-rustc-linker-aarch64.sh
+new file mode 100755
+index 00000000..5f758fe4
+--- /dev/null
++++ b/qnx_toolchain/qnx-rustc-linker-aarch64.sh
+@@ -0,0 +1,2 @@
++#!/bin/sh
++exec /home/qachee/qnx800_2/host/linux/x86_64/usr/bin/qcc -Vgcc_ntoaarch64le_cxx "$@"
+diff --git a/qnx_toolchain/qnx-rustc-wrapper.sh b/qnx_toolchain/qnx-rustc-wrapper.sh
+index e4ae01ee..6d43ab77 100755
+--- a/qnx_toolchain/qnx-rustc-wrapper.sh
++++ b/qnx_toolchain/qnx-rustc-wrapper.sh
+@@ -11,13 +11,17 @@ for original do
+   case "$original" in
+     --target=x86_64-pc-nto-qnx800) original=--target=x86_64-pc-qnx ;;
+     x86_64-pc-nto-qnx800) original=x86_64-pc-qnx ;;
++    --target=aarch64-unknown-nto-qnx800) original=--target=aarch64-unknown-qnx ;;
++    aarch64-unknown-nto-qnx800) original=aarch64-unknown-qnx ;;
+     @?*)
+       file=${original#@}
+-      if [ -f "$file" ] && grep -q -x -e '--target=x86_64-pc-nto-qnx800' -e 'x86_64-pc-nto-qnx800' "$file"; then
++      if [ -f "$file" ] && grep -q -x -e '--target=x86_64-pc-nto-qnx800' -e 'x86_64-pc-nto-qnx800' -e '--target=aarch64-unknown-nto-qnx800' -e 'aarch64-unknown-nto-qnx800' "$file"; then
+         if [ -z "$tmpdir" ]; then tmpdir=$(mktemp -d) || exit 1; fi
+         n=$((n + 1))
+         sed -e 's/^--target=x86_64-pc-nto-qnx800$/--target=x86_64-pc-qnx/' \
+-            -e 's/^x86_64-pc-nto-qnx800$/x86_64-pc-qnx/' "$file" > "$tmpdir/$n.params" || exit 1
++            -e 's/^x86_64-pc-nto-qnx800$/x86_64-pc-qnx/' \
++            -e 's/^--target=aarch64-unknown-nto-qnx800$/--target=aarch64-unknown-qnx/' \
++            -e 's/^aarch64-unknown-nto-qnx800$/aarch64-unknown-qnx/' "$file" > "$tmpdir/$n.params" || exit 1
+         original=@$tmpdir/$n.params
+       fi
+       ;;
+diff --git a/qnx_toolchain/qnx_rust_sdk.bzl b/qnx_toolchain/qnx_rust_sdk.bzl
+index e37b8658..da3daf61 100644
+--- a/qnx_toolchain/qnx_rust_sdk.bzl
++++ b/qnx_toolchain/qnx_rust_sdk.bzl
+@@ -19,6 +19,7 @@ load("@rules_rust//rust:rust_stdlib_filegroup.bzl", "rust_stdlib_filegroup")
+ V = ["//visibility:public"]
+ H = glob(["lib/rustlib/x86_64-unknown-linux-gnu/lib/*"], allow_empty = True)
+ Q = glob(["lib/rustlib/x86_64-pc-qnx/lib/*"], allow_empty = True)
++A = glob(["lib/rustlib/aarch64-unknown-qnx/lib/*"], allow_empty = True)
+ filegroup(name = "rustc", srcs = ["bin/rustc"], visibility = V)
+ filegroup(name = "rustdoc", srcs = ["bin/rustdoc"], visibility = V)
+ filegroup(name = "cargo", srcs = ["bin/cargo"], visibility = V)
+@@ -28,6 +29,7 @@ filegroup(name = "rust_objcopy", srcs = ["bin/x86_64-pc-nto-qnx8.0.0-objcopy"],
+ filegroup(name = "rustc_lib", srcs = Q + glob(["lib/rustlib/x86_64-pc-qnx/codegen-backends/*", "lib/*.so*", "lib/*.dylib*"], allow_empty = True), visibility = V)
+ rust_stdlib_filegroup(name = "rust_std-x86_64-unknown-linux-gnu", srcs = H, visibility = V)
+ rust_stdlib_filegroup(name = "rust_std-x86_64-pc-nto-qnx800", srcs = Q, visibility = V)
++rust_stdlib_filegroup(name = "rust_std-aarch64-unknown-nto-qnx800", srcs = A, visibility = V)
+ """)
+ 
+ _qnx_rust_sdk_repo = repository_rule(
+-- 
+2.34.1
+
