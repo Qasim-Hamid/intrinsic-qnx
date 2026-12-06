@@ -707,3 +707,11 @@ If it still crashes: collect the core file and use `ntox86_64-gdb` on the host.
 - Result with module on core 0: 250 Hz: tend OK, cycle 10000 min headroom +683 us, no overrun line. 500 Hz: tend OK, 38 overruns by cycle 10000 and 48 by cycle 20000 (0.24%; min headroom -1196 us), versus ~4-6% before the fix. Remaining overruns are at action starts (Update 3-5 ms, see 250 Hz entry); allocations were excluded earlier, so this is compute cost at action start on this VM.
 - Note: runner lines `RUNNER: <svc> exit status 0` are informational, not failures.
 - Supported on this VM: 100 Hz and 250 Hz. 500 Hz functional with rare overruns; not recommended for hard real time.
+
+## 2026-12-06: fault injection on the loopback module; BinaryFutex hang fixed (runner `qnx_tests_20261206_094611.log`, PASSED)
+- New runner `demo_probe` field `fault` {service, after_seconds, signal KILL|STOP}; entries `fault_kill_module`, `fault_stop_module`.
+- KILL: ICON detects ("ReadStatus failed ... BinaryFutex wait timed out"), stops its main loop, exits 0 on SIGTERM. Fail-stop works.
+- STOP (module frozen): ICON detected the loss after ~12 s but then hung in "Deactivating hardware modules" and ignored SIGTERM (run `qnx_tests_20261206_090452.log`, exit 94). `pidin` thread states showed ICON's priority-45 thread blocked on a MUTEX owned by a thread of the stopped module: our QNX `BinaryFutex` used `pthread_mutex_lock` with no deadline on a process-shared mutex (also a risk for a module killed while holding it).
+- Fix (`binary_futex_qnx.cc`, patch 0006): robust process-shared mutex (`EOWNERDEAD` -> `pthread_mutex_consistent`), `pthread_mutex_timedlock` bounded by the wait deadline (100 ms for Post/TryWait/Close).
+- After the fix: STOP case: ICON shuts down 100 ms after the failure (`Async call of TryDeactivate ... timed out`), exits 0 on SIGTERM; all 8 gtest suites incl. shared-memory/lockstep PASSED, 0 failures. 250 Hz: min headroom +896 us; 500 Hz: 48 overruns by cycle 20000 (unchanged).
+- Runner now empties its own `/tmp/intrinsic-qnx-tests` (except `demo.pids`) before each run after a disk-full failure (`qnx_tests_20261206_09xxxx`: target `/data` 1.9 GB).

@@ -1,0 +1,116 @@
+From 263494b19d9a3a309b9628bad516c7ab3ed8edbc Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 09:58:47 -0500
+Subject: [PATCH] QNX BinaryFutex: robust process-shared mutex and bounded
+ locking
+
+A stopped or killed peer holding the shared mutex no longer blocks the other process forever.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../icon/interprocess/binary_futex_qnx.cc     | 47 ++++++++++++++++---
+ 1 file changed, 41 insertions(+), 6 deletions(-)
+
+diff --git a/intrinsic_control/intrinsic/icon/interprocess/binary_futex_qnx.cc b/intrinsic_control/intrinsic/icon/interprocess/binary_futex_qnx.cc
+index 7cd41a71..cd43ae25 100644
+--- a/intrinsic_control/intrinsic/icon/interprocess/binary_futex_qnx.cc
++++ b/intrinsic_control/intrinsic/icon/interprocess/binary_futex_qnx.cc
+@@ -23,6 +23,36 @@ RealtimeStatus MutexError(int error, const char* operation) {
+                                               icon::StrError(error)));
+ }
+ 
++// The mutex lives in shared memory and is process shared. A peer that is
++// stopped (SIGSTOP, debugger) or killed while holding it must not block this
++// process forever: locks are bounded, and the mutex is robust so that the death
++// of its owner is reported (EOWNERDEAD) instead of deadlocking.
++constexpr absl::Duration kLockTimeout = absl::Milliseconds(100);
++
++// Locks `mutex` until `deadline`. EOWNERDEAD means the previous owner died;
++// the protected state is a single atomic word, so it is made consistent.
++int LockMutex(pthread_mutex_t* mutex, absl::Time deadline) {
++  int error;
++  if (deadline == absl::InfiniteFuture()) {
++    error = pthread_mutex_lock(mutex);
++  } else {
++    const timespec abs = absl::ToTimespec(deadline);
++    error = pthread_mutex_timedlock(mutex, &abs);
++  }
++  if (error == EOWNERDEAD) {
++    pthread_mutex_consistent(mutex);
++    return 0;
++  }
++  return error;
++}
++
++RealtimeStatus LockError(int error) {
++  if (error == ETIMEDOUT) {
++    return DeadlineExceededError("BinaryFutex wait timed out (mutex held by an unresponsive peer)");
++  }
++  return MutexError(error, "pthread_mutex_lock");
++}
++
+ }  // namespace
+ 
+ BinaryFutex::BinaryFutex(bool posted, bool private_futex)
+@@ -39,6 +69,7 @@ BinaryFutex::BinaryFutex(bool posted, bool private_futex)
+   }
+   if (error == 0 && !private_futex_) {
+     error = pthread_mutexattr_setpshared(&mutex_attr, PTHREAD_PROCESS_SHARED);
++    if (error == 0) error = pthread_mutexattr_setrobust(&mutex_attr, PTHREAD_MUTEX_ROBUST);
+     if (error == 0) error = pthread_condattr_setpshared(&condition_attr,
+                                                          PTHREAD_PROCESS_SHARED);
+   }
+@@ -76,8 +107,8 @@ BinaryFutex::~BinaryFutex() {
+ 
+ RealtimeStatus BinaryFutex::Post() {
+   if (!synchronization_initialized_) return InternalError("BinaryFutex is uninitialized");
+-  const int lock_error = pthread_mutex_lock(&mutex_);
+-  if (lock_error != 0) return MutexError(lock_error, "pthread_mutex_lock");
++  const int lock_error = LockMutex(&mutex_, absl::Now() + kLockTimeout);
++  if (lock_error != 0) return LockError(lock_error);
+   if (val_.load() == kClosed) {
+     pthread_mutex_unlock(&mutex_);
+     return AbortedError("BinaryFutex is closed, aborting Post()");
+@@ -92,8 +123,8 @@ RealtimeStatus BinaryFutex::Post() {
+ 
+ RealtimeStatus BinaryFutex::WaitUntil(absl::Time deadline) const {
+   if (!synchronization_initialized_) return InternalError("BinaryFutex is uninitialized");
+-  const int lock_error = pthread_mutex_lock(&mutex_);
+-  if (lock_error != 0) return MutexError(lock_error, "pthread_mutex_lock");
++  const int lock_error = LockMutex(&mutex_, deadline);
++  if (lock_error != 0) return LockError(lock_error);
+ 
+   while (val_.load() == kReady) {
+     int wait_error;
+@@ -103,6 +134,10 @@ RealtimeStatus BinaryFutex::WaitUntil(absl::Time deadline) const {
+       const timespec timeout = absl::ToTimespec(deadline);
+       wait_error = pthread_cond_timedwait(&condition_, &mutex_, &timeout);
+     }
++    if (wait_error == EOWNERDEAD) {
++      pthread_mutex_consistent(&mutex_);
++      continue;
++    }
+     if (wait_error == ETIMEDOUT) {
+       pthread_mutex_unlock(&mutex_);
+       return DeadlineExceededError("BinaryFutex wait timed out");
+@@ -129,7 +164,7 @@ RealtimeStatus BinaryFutex::WaitFor(absl::Duration timeout) const {
+ 
+ std::optional<bool> BinaryFutex::TryWait() const {
+   if (!synchronization_initialized_) return std::nullopt;
+-  const int lock_error = pthread_mutex_lock(&mutex_);
++  const int lock_error = LockMutex(&mutex_, absl::Now() + kLockTimeout);
+   if (lock_error != 0) return std::nullopt;
+   const uint32_t state = val_.load();
+   if (state == kPosted) {
+@@ -149,7 +184,7 @@ uint32_t BinaryFutex::Value() const { return val_.load(); }
+ 
+ void BinaryFutex::Close() {
+   if (!synchronization_initialized_) return;
+-  if (pthread_mutex_lock(&mutex_) != 0) return;
++  if (LockMutex(&mutex_, absl::Now() + kLockTimeout) != 0) return;
+   if (val_.load() != kClosed) {
+     val_.store(kClosed);
+     pthread_cond_broadcast(&condition_);
+-- 
+2.34.1
+

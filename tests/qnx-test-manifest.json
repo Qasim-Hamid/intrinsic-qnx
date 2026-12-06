@@ -55,14 +55,14 @@
     {
       "path": "build/m19-tending/tests/hardware_module_proxy_process_test",
       "remote_name": "hardware_module_proxy_process_test",
-      "sha256": "f63ad817105aeb8210282fc8be20fe73df23994a2429e5382ce9aec9cf480533",
+      "sha256": "0f617928ce822cd1e539db0357cfb273e77e38cb46da25285b449e25d5b705c6",
       "mode": "gtest",
       "expected_gtest_tests": 2
     },
     {
       "path": "build/m19-tending/tests/omts_shaped_joint_trajectory_test",
       "remote_name": "omts_shaped_joint_trajectory_test",
-      "sha256": "b369668228cd270e4cf02d0bf1e1da2139ff356496aedc4fe32f552877e77b2c",
+      "sha256": "6d45536569cfb50a95ae6dd2652556b75ddd85875e03aa065c9e51822defd200",
       "mode": "gtest",
       "expected_gtest_tests": 1
     },
@@ -83,21 +83,21 @@
     {
       "path": "build/m19-tending/tests/loopback_joint_command_state_integration_test",
       "remote_name": "loopback_joint_command_state_integration_test",
-      "sha256": "33847f3a1db3997af8aad956d0cfa559516ffdc90b5aea1e1d2cb4142d474b6b",
+      "sha256": "22e32e52b2a6aa934a4f5455b66d577e8641707a2ede595270659964abdd4374",
       "mode": "gtest",
       "expected_gtest_tests": 4
     },
     {
       "path": "build/m19-tending/tests/shared_memory_manager_test",
       "remote_name": "shared_memory_manager_test",
-      "sha256": "0adccf0ad64daefd5abbaa9caa786f31d7e0bc2c1cc0a0692e689f17b2d7049e",
+      "sha256": "c9c07ba71a178cf52fe590e48d7cdbad08b13f7a51f20d2ebf7f55b5c3cb5cd8",
       "mode": "gtest",
       "expected_gtest_tests": 2
     },
     {
       "path": "build/m19-tending/tests/shared_memory_lockstep_test",
       "remote_name": "shared_memory_lockstep_test",
-      "sha256": "7714f71e963bf4fdad1a00c9bbc558cbbb47219f00c1b1dd5a1620c1eb5b88b6",
+      "sha256": "97299ddf210b90bea506c7a886fd021e2a43024ac89587655f7cb5e4eb3dcd63",
       "mode": "gtest",
       "expected_gtest_tests": 4
     },
@@ -183,13 +183,13 @@
           {
             "path": "build/m19-tending/loopback_hardware_module_main.stripped",
             "remote_name": "loopback_hardware_module_main.stripped",
-            "sha256": "1361668628b5d986be7690411577ff82b15d9feaa4aa502a414fdf295f7048be",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
             "kind": "exec"
           },
           {
             "path": "build/m19-tending/qnx_icon_runtime.stripped",
             "remote_name": "qnx_icon_runtime.stripped",
-            "sha256": "de14fff084cbcc16c19d48083dab34dca866573ae99c61e94a45b5afe4f9d707",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
             "kind": "exec"
           },
           {
@@ -359,13 +359,13 @@
           {
             "path": "build/m19-tending/loopback_hardware_module_main.stripped",
             "remote_name": "loopback_hardware_module_main.stripped",
-            "sha256": "1361668628b5d986be7690411577ff82b15d9feaa4aa502a414fdf295f7048be",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
             "kind": "exec"
           },
           {
             "path": "build/m19-tending/qnx_icon_runtime.stripped",
             "remote_name": "qnx_icon_runtime.stripped",
-            "sha256": "de14fff084cbcc16c19d48083dab34dca866573ae99c61e94a45b5afe4f9d707",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
             "kind": "exec"
           },
           {
@@ -545,13 +545,13 @@
           {
             "path": "build/m19-tending/loopback_hardware_module_main.stripped",
             "remote_name": "loopback_hardware_module_main.stripped",
-            "sha256": "1361668628b5d986be7690411577ff82b15d9feaa4aa502a414fdf295f7048be",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
             "kind": "exec"
           },
           {
             "path": "build/m19-tending/qnx_icon_runtime.stripped",
             "remote_name": "qnx_icon_runtime.stripped",
-            "sha256": "de14fff084cbcc16c19d48083dab34dca866573ae99c61e94a45b5afe4f9d707",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
             "kind": "exec"
           },
           {
@@ -900,13 +900,13 @@
           {
             "path": "build/m19-tending/loopback_hardware_module_main.stripped",
             "remote_name": "loopback_hardware_module_main.stripped",
-            "sha256": "1361668628b5d986be7690411577ff82b15d9feaa4aa502a414fdf295f7048be",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
             "kind": "exec"
           },
           {
             "path": "build/m19-tending/qnx_icon_runtime.stripped",
             "remote_name": "qnx_icon_runtime.stripped",
-            "sha256": "de14fff084cbcc16c19d48083dab34dca866573ae99c61e94a45b5afe4f9d707",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
             "kind": "exec"
           },
           {
@@ -1068,6 +1068,326 @@
           ]
         },
         "idle_seconds": 20
+      }
+    },
+    {
+      "path": "build/m19-tending/fault_kill_module.stripped",
+      "remote_name": "fault_kill_module.stripped",
+      "sha256": "acd871428898cb4a84ff6e157a4db0721da721e32c93e4d75ac9ed44fde423a2",
+      "mode": "demo_probe",
+      "demo_probe": {
+        "timeout_seconds": 220,
+        "files": [
+          {
+            "path": "build/m19-tending/qnx_world_server.stripped",
+            "remote_name": "qnx_world_server.stripped",
+            "sha256": "55d7e21c8ecfcf5c16d4ef5a15d899ab8fe24f366e2c76ffc643837fb343abac",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/loopback_hardware_module_main.stripped",
+            "remote_name": "loopback_hardware_module_main.stripped",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_runtime.stripped",
+            "remote_name": "qnx_icon_runtime.stripped",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/ur5e_scene_object.gzf",
+            "remote_name": "ur5e_scene_object.gzf",
+            "sha256": "0ca47fbac041e214a3393ed6a2e2261b9c1cfa596243a8ba34f9c430bd9799fc",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_tending.textproto",
+            "remote_name": "qnx_icon_tending.textproto",
+            "sha256": "bb5008b917d048889b54aa31445b3c9e34567eb5411345e6ee16079d9ee45d55",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/qnx_loopback_module_tending.textproto",
+            "remote_name": "qnx_loopback_module_tending.textproto",
+            "sha256": "5a9ba905ec411431bf00be825d3da2f6433dbe6c6cf30bfffd76e385cc5e9cf9",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_c_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_c_identifier.so",
+            "sha256": "28a85c029847c2b03408b3ee36cdffbf272c75ded5aa95e24c549fdcc02d08e4",
+            "kind": "lib"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_cpp_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_cpp_identifier.so",
+            "sha256": "df41230546cfab7ad352ec0ebc977114f5385d24e52f2da40f2ea7a03a29edbb",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/librtmalloc.so",
+            "remote_name": "librtmalloc.so",
+            "sha256": "583ffb2b55fc00b33c34e1d531fe40ffd5453738ee23d7df5c2e6b95c7af9f28",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libbacktrace.so.1",
+            "remote_name": "libbacktrace.so.1",
+            "sha256": "f1f02d2722223e9c2735a9b77e2fb8380ffbfca55833f71df7bb36895c2b31bd",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind-nto.so.0",
+            "remote_name": "libunwind-nto.so.0",
+            "sha256": "2cce57e1794b11064a8c28cac0f8117fa7338391ed771232af676f9d0046d885",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind-x86_64.so.8",
+            "remote_name": "libunwind-x86_64.so.8",
+            "sha256": "7e8f1959578ff33014290164513166bcbd67436c48e744c3af48d04970f36297",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind.so.8",
+            "remote_name": "libunwind.so.8",
+            "sha256": "5814a901797558530d753ca2752b8eb11ef14d87244e4ae40dd16e19df2c6f43",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/liblzma.so.5",
+            "remote_name": "liblzma.so.5",
+            "sha256": "62b8c1506f1fd52d463cce31f123728decf59b10588d9090b96e8f61358363f7",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libz.so.2",
+            "remote_name": "libz.so.2",
+            "sha256": "7b3ce3b30f5ef851aab82493960225562cfabac680daa25bcd00b372e687f367",
+            "kind": "lib"
+          }
+        ],
+        "preload": "librtmalloc.so",
+        "services": [
+          {
+            "name": "world",
+            "binary": "qnx_world_server.stripped",
+            "args": [
+              "--scene_object_gzf=@DIR@/ur5e_scene_object.gzf"
+            ],
+            "preload": false,
+            "ready": "World server ready",
+            "ready_timeout": 20
+          },
+          {
+            "name": "module",
+            "binary": "loopback_hardware_module_main.stripped",
+            "args": [
+              "--module_config_file=qnx_loopback_module_tending.textproto",
+              "--realtime=true",
+              "--logger_connection_timeout=0s",
+              "--grpc_server_port=50051"
+            ],
+            "preload": true,
+            "report": "rt_module.txt",
+            "ready": "Running until receiving shutdown signal",
+            "ready_timeout": 20
+          },
+          {
+            "name": "icon",
+            "binary": "qnx_icon_runtime.stripped",
+            "args": [
+              "--config_pbtxt_file=qnx_icon_tending.textproto",
+              "--use_runtime_asset_fallback=false",
+              "--icon_server_port=8128"
+            ],
+            "preload": true,
+            "report": "rt_icon.txt",
+            "ready": "OperationalStateCommand enable finished",
+            "ready_timeout": 45
+          }
+        ],
+        "idle_seconds": 30,
+        "expected_output": {
+          "icon": [
+            "ICON main loop started"
+          ],
+          "fault": [
+            "fault: SIGKILL"
+          ]
+        },
+        "forbidden_output": {
+          "icon": [
+            "Memory fault"
+          ]
+        },
+        "fault": {
+          "service": "module",
+          "after_seconds": 10,
+          "signal": "KILL"
+        }
+      }
+    },
+    {
+      "path": "build/m19-tending/fault_stop_module.stripped",
+      "remote_name": "fault_stop_module.stripped",
+      "sha256": "acd871428898cb4a84ff6e157a4db0721da721e32c93e4d75ac9ed44fde423a2",
+      "mode": "demo_probe",
+      "demo_probe": {
+        "timeout_seconds": 220,
+        "files": [
+          {
+            "path": "build/m19-tending/qnx_world_server.stripped",
+            "remote_name": "qnx_world_server.stripped",
+            "sha256": "55d7e21c8ecfcf5c16d4ef5a15d899ab8fe24f366e2c76ffc643837fb343abac",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/loopback_hardware_module_main.stripped",
+            "remote_name": "loopback_hardware_module_main.stripped",
+            "sha256": "c5c96e8d92ac37e0df7e7b5ae8765795002b8f521a66f7b9d7bb26838fc830d2",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_runtime.stripped",
+            "remote_name": "qnx_icon_runtime.stripped",
+            "sha256": "16348f14f14f444c2602318e220ba1ac69e7904e8cbe0377877f78fd89a80c9b",
+            "kind": "exec"
+          },
+          {
+            "path": "build/m19-tending/ur5e_scene_object.gzf",
+            "remote_name": "ur5e_scene_object.gzf",
+            "sha256": "0ca47fbac041e214a3393ed6a2e2261b9c1cfa596243a8ba34f9c430bd9799fc",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/qnx_icon_tending.textproto",
+            "remote_name": "qnx_icon_tending.textproto",
+            "sha256": "bb5008b917d048889b54aa31445b3c9e34567eb5411345e6ee16079d9ee45d55",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/qnx_loopback_module_tending.textproto",
+            "remote_name": "qnx_loopback_module_tending.textproto",
+            "sha256": "5a9ba905ec411431bf00be825d3da2f6433dbe6c6cf30bfffd76e385cc5e9cf9",
+            "kind": "data"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_c_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_c_identifier.so",
+            "sha256": "28a85c029847c2b03408b3ee36cdffbf272c75ded5aa95e24c549fdcc02d08e4",
+            "kind": "lib"
+          },
+          {
+            "path": "build/m19-tending/lib/librosidl_typesupport_introspection_cpp_identifier.so",
+            "remote_name": "librosidl_typesupport_introspection_cpp_identifier.so",
+            "sha256": "df41230546cfab7ad352ec0ebc977114f5385d24e52f2da40f2ea7a03a29edbb",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/librtmalloc.so",
+            "remote_name": "librtmalloc.so",
+            "sha256": "583ffb2b55fc00b33c34e1d531fe40ffd5453738ee23d7df5c2e6b95c7af9f28",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libbacktrace.so.1",
+            "remote_name": "libbacktrace.so.1",
+            "sha256": "f1f02d2722223e9c2735a9b77e2fb8380ffbfca55833f71df7bb36895c2b31bd",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind-nto.so.0",
+            "remote_name": "libunwind-nto.so.0",
+            "sha256": "2cce57e1794b11064a8c28cac0f8117fa7338391ed771232af676f9d0046d885",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind-x86_64.so.8",
+            "remote_name": "libunwind-x86_64.so.8",
+            "sha256": "7e8f1959578ff33014290164513166bcbd67436c48e744c3af48d04970f36297",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libunwind.so.8",
+            "remote_name": "libunwind.so.8",
+            "sha256": "5814a901797558530d753ca2752b8eb11ef14d87244e4ae40dd16e19df2c6f43",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/liblzma.so.5",
+            "remote_name": "liblzma.so.5",
+            "sha256": "62b8c1506f1fd52d463cce31f123728decf59b10588d9090b96e8f61358363f7",
+            "kind": "lib"
+          },
+          {
+            "path": "build/rtmalloc/libz.so.2",
+            "remote_name": "libz.so.2",
+            "sha256": "7b3ce3b30f5ef851aab82493960225562cfabac680daa25bcd00b372e687f367",
+            "kind": "lib"
+          }
+        ],
+        "preload": "librtmalloc.so",
+        "services": [
+          {
+            "name": "world",
+            "binary": "qnx_world_server.stripped",
+            "args": [
+              "--scene_object_gzf=@DIR@/ur5e_scene_object.gzf"
+            ],
+            "preload": false,
+            "ready": "World server ready",
+            "ready_timeout": 20
+          },
+          {
+            "name": "module",
+            "binary": "loopback_hardware_module_main.stripped",
+            "args": [
+              "--module_config_file=qnx_loopback_module_tending.textproto",
+              "--realtime=true",
+              "--logger_connection_timeout=0s",
+              "--grpc_server_port=50051"
+            ],
+            "preload": true,
+            "report": "rt_module.txt",
+            "ready": "Running until receiving shutdown signal",
+            "ready_timeout": 20
+          },
+          {
+            "name": "icon",
+            "binary": "qnx_icon_runtime.stripped",
+            "args": [
+              "--config_pbtxt_file=qnx_icon_tending.textproto",
+              "--use_runtime_asset_fallback=false",
+              "--icon_server_port=8128"
+            ],
+            "preload": true,
+            "report": "rt_icon.txt",
+            "ready": "OperationalStateCommand enable finished",
+            "ready_timeout": 45
+          }
+        ],
+        "idle_seconds": 30,
+        "expected_output": {
+          "icon": [
+            "Icon main loop shutting down"
+          ],
+          "fault": [
+            "fault: SIGSTOP"
+          ]
+        },
+        "forbidden_output": {
+          "icon": [
+            "Memory fault"
+          ]
+        },
+        "fault": {
+          "service": "module",
+          "after_seconds": 10,
+          "signal": "STOP"
+        }
       }
     }
   ]

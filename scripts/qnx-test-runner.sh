@@ -82,7 +82,7 @@ build_demo_script() {
   cat <<'EOS'
 cd "$D" || exit 90
 LD_LIBRARY_PATH="$D"; export LD_LIBRARY_PATH
-PIDS=""; RC=0; NAMES=""; REPORTS=""; CP=""
+PIDS=""; RC=0; NAMES=""; REPORTS=""; CP=""; FAULT_NAME=""; FAULT_SIG=""
 fail_rc() { [ "$RC" -eq 0 ] && RC=$1; return 0; }
 # Remove processes left by an earlier attempt whose session was cut (only if the pid still runs our binary).
 if [ -f "$D/demo.pids" ]; then
@@ -95,20 +95,26 @@ fi
 stop_all() {
   for e in $PIDS; do
     p=${e%%:*}; n=${e#*:}
-    kill -0 "$p" 2>/dev/null || { echo "RUNNER: $n was not running at shutdown"; fail_rc 94; }
+    [ -n "$FAULT_NAME" ] && { echo "RUNNER: thread states of $n before shutdown"; pidin -p "$p" 2>&1 | head -40; }
+    if [ "$n" = "$FAULT_NAME" ]; then
+      [ "$FAULT_SIG" = STOP ] && kill -CONT "$p" 2>/dev/null
+    else
+      kill -0 "$p" 2>/dev/null || { echo "RUNNER: $n was not running at shutdown"; fail_rc 94; }
+    fi
     kill -TERM "$p" 2>/dev/null
     ( sleep 25 >/dev/null 2>&1; kill -KILL "$p" 2>/dev/null ) >/dev/null 2>&1 </dev/null &
     wd=$!
     wait "$p" 2>/dev/null; st=$?
     kill "$wd" 2>/dev/null
     echo "RUNNER: $n exit status $st"
-    if [ "$st" -ge 128 ] && [ "$st" -ne 143 ]; then fail_rc 94; fi
+    if [ "$st" -ge 128 ] && [ "$st" -ne 143 ] && [ "$n" != "$FAULT_NAME" ]; then fail_rc 94; fi
   done
   PIDS=""
 }
 dump() {
   for n in $NAMES; do echo; echo "===== $n ====="; cat "$D/$n.log" 2>/dev/null; done
   for r in $REPORTS; do echo; echo "===== ${r%%:*}.report ====="; cat "$D/${r#*:}" 2>/dev/null; done
+  [ -n "$FAULT_NAME" ] && { echo; echo "===== fault ====="; cat "$D/fault.log" 2>/dev/null; }
   echo
 }
 finish() {
@@ -141,11 +147,18 @@ EOS
           + " \"$D/" + $s.binary + "\""
           + ([$s.args[] | gsub("@DIR@"; $dir) | " " + @sh] | join(""))
           + " > \"$D/" + $s.name + ".log\" 2>&1 &"),
-        ("P=$!; PIDS=\"$P:" + $s.name + " $PIDS\"; NAMES=\"$NAMES " + $s.name + "\"; echo \"$P " + $s.binary + "\" >> \"$D/demo.pids\""
+        ("P=$!; PIDS=\"$P:" + $s.name + " $PIDS\"; NAMES=\"$NAMES " + $s.name + "\"; P_" + $s.name + "=$P; echo \"$P " + $s.binary + "\" >> \"$D/demo.pids\""
           + (if $s.report then "; REPORTS=\"$REPORTS " + $s.name + ":" + $s.report + "\"" else "" end)),
         ("wait_ready " + $s.name + " " + ($s.ready | @sh) + " \"$P\" " + ($s.ready_timeout | tostring) + " || { RC=$?; finish; }")
     ' <<<"$d"
   done
+  if jq -e '.fault' >/dev/null <<<"$d"; then
+    jq -r '.fault as $f
+      | "rm -f \"$D/fault.log\"",
+        "FAULT_NAME=" + ($f.service | @sh) + "; FAULT_SIG=" + ($f.signal | @sh),
+        "( sleep " + ($f.after_seconds | tostring) + " >/dev/null 2>&1; echo \"fault: SIG" + $f.signal + " sent to " + $f.service + "\" >> \"$D/fault.log\"; kill -" + $f.signal + " \"$P_" + $f.service + "\" 2>/dev/null ) >/dev/null 2>&1 </dev/null &"
+    ' <<<"$d"
+  fi
   if jq -e '.client' >/dev/null <<<"$d"; then
     jq -r --arg bin "$cbin" --arg dir "$REMOTE_DIR" '
       .client as $c
@@ -211,7 +224,7 @@ for row in "${TESTS[@]}"; do
         def txt: type == "string" and length > 0 and length < 120 and test("^[A-Za-z0-9 ._:,()=/-]+$") and nl and (test("^-") | not);
         def chk: type == "string" and length > 0 and length < 200 and (test("[\u0001-\u001f]") | not) and (contains("\\") | not);
         def secs($max): type == "number" and . >= 0 and . <= $max and . == floor;
-        (keys - ["timeout_seconds","files","preload","services","client","idle_seconds","expected_output","forbidden_output"]) == []
+        (keys - ["timeout_seconds","files","preload","services","client","idle_seconds","fault","expected_output","forbidden_output"]) == []
         and (.timeout_seconds | secs(300) and . > 0)
         and (.files | type == "array" and length > 0 and all(.[]; type == "object" and (.path | type == "string") and (.remote_name | name) and (.sha256 | type == "string") and (.kind | IN("exec","lib","data"))))
         and ((.preload // "") as $p | $p == "" or ([.files[] | select(.kind == "lib" and .remote_name == $p)] | length == 1))
@@ -228,8 +241,9 @@ for row in "${TESTS[@]}"; do
         and (([.services[] | select(.preload)] | length) == 0 or (.preload // "") != "")
         and ((.client // {args: []}) | (.args | type == "array" and all(.[]; tok)) and ((.timeout_seconds // 1) | secs(180) and . >= 1))
         and ((.idle_seconds // 0) | secs(120))
+        and ([.services[].name] as $sn | (.fault // null) | . == null or ((keys - ["service","after_seconds","signal"]) == [] and (.signal | IN("KILL","STOP")) and (.after_seconds | secs(120) and . >= 1) and (.service as $s | any($sn[]; . == $s))))
         and ((.expected_output // {}) | length > 0)
-        and ([.services[].name, "client"] + [.services[] | select(.report) | .name + ".report"]) as $keys
+        and ([.services[].name, "client"] + (if .fault then ["fault"] else [] end) + [.services[] | select(.report) | .name + ".report"]) as $keys
         | all(((.expected_output // {}), (.forbidden_output // {})) | to_entries[]; (.key as $k | any($keys[]; . == $k)) and (.value | type == "array" and all(.[]; chk)))
         and (.timeout_seconds >= ([.services[].ready_timeout] | add) + ((.client.timeout_seconds) // 0) + (.idle_seconds // 0) + 25 * (.services | length) + 30)
       ' <<<"$extra" >/dev/null || fail "invalid demo_probe definition (schema, section keys or time budget): $rel"
@@ -250,7 +264,9 @@ jq -e '[ (.tests[] | [.remote_name, .sha256]),
         | (map(.[0]) | unique | length) == (unique | length)' "$MANIFEST" >/dev/null || fail "a remote name maps to more than one file in the manifest"
 
 # The remote commands are fixed and contain no user-controlled shell text.
-ssh "${SSH_OPTIONS[@]}" "$REMOTE" "mkdir -p '$REMOTE_DIR'" >>"$LOG_FILE" 2>&1 || fail "could not prepare dedicated target directory"
+# Storage maintenance (developer-authorized 2026-12-06): the runner's own dedicated directory is emptied before
+# each run (except demo.pids, needed to clean up stale demo processes) so earlier deployments cannot fill the disk.
+ssh "${SSH_OPTIONS[@]}" "$REMOTE" "mkdir -p '$REMOTE_DIR' && for f in '$REMOTE_DIR'/*; do case \"\$f\" in */demo.pids|'$REMOTE_DIR'/\\*) ;; *) rm -rf \"\$f\" ;; esac; done; df -h '$REMOTE_DIR' | tail -1" >>"$LOG_FILE" 2>&1 || fail "could not prepare dedicated target directory"
 declare -A DEPLOYED=()
 deploy_file() {
   local rel=$1 name=$2 sha=$3 f
