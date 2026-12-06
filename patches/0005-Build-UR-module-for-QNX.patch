@@ -1,0 +1,111 @@
+From 6ea08f906ef9e79e23fe8b96dafb26350ff051ff Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 08:27:39 -0500
+Subject: [PATCH] Port Universal Robots client library and UR module to QNX
+ (endian patch, switch returns)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ MODULE.bazel                                          | 10 +++++++++-
+ intrinsic/production/external/patches/BUILD           |  1 +
+ .../production/external/patches/urcl-qnx-endian.patch | 11 +++++++++++
+ .../hardware_modules/universal_robots/ur_module.cc    |  3 +++
+ .../universal_robots/ur_prefilter_factory_core.cc     |  3 +++
+ 5 files changed, 27 insertions(+), 1 deletion(-)
+ create mode 100644 intrinsic/production/external/patches/urcl-qnx-endian.patch
+
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 508fb7fe..d1ddae0c 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -772,7 +772,15 @@ bazel_dep(name = "tinyxml2", version = "11.0.0.bcr.1")
+ bazel_dep(name = "tl-expected", version = "1.3.1")  
+ bazel_dep(name = "toybox", version = "0.8.12.bcr.1")  
+ bazel_dep(name = "triton-inference-server-common", version = "0.0.0-20260505-ecb874c")  
+-bazel_dep(name = "universal-robots-client-library", version = "2.17.0")  
++bazel_dep(name = "universal-robots-client-library", version = "2.17.0")
++single_version_override(
++    module_name = "universal-robots-client-library",
++    patch_strip = 1,
++    patches = [
++        "//intrinsic/production/external/patches:urcl-qnx-endian.patch",
++    ],
++    version = "2.17.0",
++)
+ bazel_dep(name = "versor", version = "0.1.0.bcr.1")  
+ bazel_dep(name = "websocketpp", version = "0.8.2.bcr.6")  # bumping transitive dependency to update boost to 1.89.0
+ bazel_dep(name = "wsg32", version = "0.0.0-20250117-f73c045")  
+diff --git a/intrinsic/production/external/patches/BUILD b/intrinsic/production/external/patches/BUILD
+index bb58e7cc..8f29d0c2 100644
+--- a/intrinsic/production/external/patches/BUILD
++++ b/intrinsic/production/external/patches/BUILD
+@@ -25,6 +25,7 @@ exports_files([
+     "boringssl-qnx-getentropy.patch",
+     "boringssl-qnx-no-asm.patch",
+     "brotli-qnx-no-pedantic-errors.patch",
++    "urcl-qnx-endian.patch",
+     "protobuf-qnx-upb-same-provider.patch",
+     "qnx-cares-config.patch",
+     "rules-foreign-cc-qnx-cmake.patch",
+diff --git a/intrinsic/production/external/patches/urcl-qnx-endian.patch b/intrinsic/production/external/patches/urcl-qnx-endian.patch
+new file mode 100644
+index 00000000..1f770398
+--- /dev/null
++++ b/intrinsic/production/external/patches/urcl-qnx-endian.patch
+@@ -0,0 +1,11 @@
++--- a/include/urcl_3rdparty/portable_endian.h
+++++ b/include/urcl_3rdparty/portable_endian.h
++@@ -15,6 +15,8 @@
++ // Byte order
++ #if defined(linux) || defined(__linux) || defined(__linux__) || defined(__CYGWIN__)
++ #  include <endian.h>
+++#elif defined(__QNX__) || defined(__QNXNTO__)
+++#  include <net/netbyte.h>
++ #elif defined(__APPLE__)
++ #  include <libkern/OSByteOrder.h>
++ 
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc
+index beef2d45..312874b1 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_module.cc
+@@ -252,6 +252,7 @@ absl::string_view ToString(urcl::SafetyMode safety_mode) {
+     case urcl::SafetyMode::SAFETY_API_SAFEGUARD_STOP:
+       return "SAFETY_API_SAFEGUARD_STOP";
+   }
++  return "UNKNOWN";
+ }
+ 
+ absl::string_view ToString(urcl::rtde_interface::RUNTIME_STATE runtime_state) {
+@@ -269,6 +270,7 @@ absl::string_view ToString(urcl::rtde_interface::RUNTIME_STATE runtime_state) {
+     case urcl::rtde_interface::RUNTIME_STATE::RESUMING:
+       return "RESUMING";
+   }
++  return "UNKNOWN";
+ }
+ 
+ namespace {
+@@ -647,6 +649,7 @@ absl::string_view UniversalRobotsModule::ToString(ResendProgramState state) {
+     case ResendProgramState::kFailed:
+       return "kFailed";
+   }
++  return "kUnknown";
+ }
+ 
+ RealtimeStatus UniversalRobotsModule::GetCyclicLoopStatus() const {
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_prefilter_factory_core.cc b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_prefilter_factory_core.cc
+index fba465a7..6b3220d0 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_prefilter_factory_core.cc
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/universal_robots/ur_prefilter_factory_core.cc
+@@ -52,6 +52,9 @@ absl::StatusOr<std::unique_ptr<PrefilterInterface>> CreateUrPrefilter(
+           "Custom advanced control is not available in intrinsic-core builds.");
+     }
+   }
++  // Unreachable for valid enum values; keeps GCC-based toolchains (QNX qcc)
++  // from failing with -Werror=return-type.
++  return absl::InternalError("Unknown advanced control option.");
+ }
+ 
+ }  // namespace intrinsic::icon
+-- 
+2.34.1
+
