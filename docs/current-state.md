@@ -141,3 +141,18 @@ QNX, so no allocation-free real-time evidence exists, and the 250 Hz overrun cau
 (possible allocation at action start) cannot be checked with the guard. Real
 options: an LD_PRELOAD malloc interposer that logs calls from the ICON realtime
 thread, or porting the PLT-hook guard to QNX ELF. Neither is started.
+
+## 2026-12-06: rtmalloc allocation diagnostic (host-built, awaiting target run)
+
+Goal: evidence whether ICON/module realtime threads allocate (QNX malloc guard is a
+stub). Feasibility checked on the host: QNX `ldqnx-64.so.2` supports LD_PRELOAD;
+`qnx_icon_runtime` imports `malloc`/`free`/`_Znwm` dynamically from libc/libc++ (no
+custom allocator); SDK has libbacktrace. `tools/rtmalloc/rtmalloc_preload.c` wraps
+malloc/calloc/realloc/posix_memalign/memalign/aligned_alloc, flags threads running
+SCHED_FIFO/RR at priority >= 30 (or a name prefix), records call sites in fixed tables
+and reports at exit / SIGUSR1. Host test (Linux): reports only the realtime-named
+thread. Cross-built `build/rtmalloc/` and packaged into `build/m19-tending/`
+(`librtmalloc.so`, `rtmalloc_test`, `lib/libbacktrace.so.1`, `RTMALLOC.md`).
+Next: developer runs RTMALLOC.md steps 1-3 on the VM; then map addresses with
+`ntox86_64-addr2line` against the unstripped binary. Limits: allocations made inside
+libc via internal calls are not seen; zero results cover only the paths that ran.
