@@ -1,0 +1,559 @@
+From babda9d9927eab633582c0e6027b44cf047f6213 Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sun, 6 Dec 2026 16:39:32 -0500
+Subject: [PATCH] Baby Robot Arm: servo mapping and PCA9685 register layer with
+ fake-bus tests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../icon/hardware_modules/baby_arm/BUILD      |  45 +++++++
+ .../icon/hardware_modules/baby_arm/pca9685.cc |  73 +++++++++++
+ .../icon/hardware_modules/baby_arm/pca9685.h  |  51 ++++++++
+ .../hardware_modules/baby_arm/pca9685_test.cc | 123 ++++++++++++++++++
+ .../baby_arm/servo_mapping.cc                 |  65 +++++++++
+ .../hardware_modules/baby_arm/servo_mapping.h |  44 +++++++
+ .../baby_arm/servo_mapping_test.cc            |  89 +++++++++++++
+ 7 files changed, 490 insertions(+)
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/BUILD
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.cc
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.h
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685_test.cc
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.cc
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.h
+ create mode 100644 intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping_test.cc
+
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/BUILD b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/BUILD
+new file mode 100644
+index 00000000..d198636f
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/BUILD
+@@ -0,0 +1,45 @@
++# Copyright 2026 Intrinsic Innovation LLC
++# Licensed under the Apache License, Version 2.0.
++load("//bazel:cc_macros.bzl", "cc_library", "cc_test")
++
++package(default_visibility = ["//visibility:public"])
++
++cc_library(
++    name = "servo_mapping",
++    srcs = ["servo_mapping.cc"],
++    hdrs = ["servo_mapping.h"],
++    deps = [
++        "@abseil-cpp//absl/status",
++        "@abseil-cpp//absl/status:statusor",
++        "@abseil-cpp//absl/strings",
++    ],
++)
++
++cc_library(
++    name = "pca9685",
++    srcs = ["pca9685.cc"],
++    hdrs = ["pca9685.h"],
++    deps = [
++        "@abseil-cpp//absl/status",
++        "@abseil-cpp//absl/status:statusor",
++        "@abseil-cpp//absl/strings",
++    ],
++)
++
++cc_test(
++    name = "servo_mapping_test",
++    srcs = ["servo_mapping_test.cc"],
++    deps = [
++        ":servo_mapping",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
++
++cc_test(
++    name = "pca9685_test",
++    srcs = ["pca9685_test.cc"],
++    deps = [
++        ":pca9685",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.cc b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.cc
+new file mode 100644
+index 00000000..1d3b0ae5
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.cc
+@@ -0,0 +1,73 @@
++// Copyright 2026 Intrinsic Innovation LLC
++// Licensed under the Apache License, Version 2.0.
++#include "intrinsic/icon/hardware_modules/baby_arm/pca9685.h"
++
++#include <cmath>
++#include <cstdint>
++
++#include "absl/status/status.h"
++#include "absl/strings/str_cat.h"
++
++namespace baby_arm {
++namespace {
++constexpr uint8_t kMode1 = 0x00, kMode2 = 0x01, kPrescale = 0xFE;
++constexpr uint8_t kLed0OnL = 0x06, kAllLedOffH = 0xFD;
++constexpr uint8_t kSleep = 0x10, kAllCall = 0x01, kOutDrv = 0x04, kRestart = 0x80;
++constexpr uint8_t kFullOff = 0x10;
++}  // namespace
++
++#define BA_RETURN_IF_ERROR(expr)   do {                               absl::Status s_ = (expr);        if (!s_.ok()) return s_;       } while (0)
++
++absl::Status Pca9685::DisableAll() {
++  return bus_->WriteReg(address_, kAllLedOffH, kFullOff);
++}
++
++absl::Status Pca9685::EnableAll() {
++  return bus_->WriteReg(address_, kAllLedOffH, 0x00);
++}
++
++absl::Status Pca9685::Init() {
++  BA_RETURN_IF_ERROR(DisableAll());
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, kMode2, kOutDrv | 0x20));
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, kMode1, kAllCall));
++  bus_->SleepMs(5);
++  absl::StatusOr<uint8_t> mode1 = bus_->ReadReg(address_, kMode1);
++  if (!mode1.ok()) return mode1.status();
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, kMode1,
++                                    static_cast<uint8_t>(*mode1 & ~kSleep)));
++  bus_->SleepMs(5);
++  return absl::OkStatus();
++}
++
++absl::Status Pca9685::SetPwmFrequency(double freq_hz) {
++  if (!std::isfinite(freq_hz) || freq_hz < 24.0 || freq_hz > 1526.0) {
++    return absl::InvalidArgumentError(
++        absl::StrCat("PWM frequency ", freq_hz, " Hz outside 24..1526"));
++  }
++  const double prescaleval = 25000000.0 / 4096.0 / freq_hz - 1.0;
++  const uint8_t prescale = static_cast<uint8_t>(std::floor(prescaleval + 0.5));
++  absl::StatusOr<uint8_t> old = bus_->ReadReg(address_, kMode1);
++  if (!old.ok()) return old.status();
++  BA_RETURN_IF_ERROR(bus_->WriteReg(
++      address_, kMode1, static_cast<uint8_t>((*old & 0x7F) | kSleep)));
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, kPrescale, prescale));
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, kMode1, *old));
++  bus_->SleepMs(5);
++  return bus_->WriteReg(address_, kMode1, static_cast<uint8_t>(*old | kRestart));
++}
++
++absl::Status Pca9685::SetPwm(int channel, uint16_t on, uint16_t off) {
++  if (channel < 0 || channel >= kNumChannels) {
++    return absl::InvalidArgumentError(absl::StrCat("bad channel ", channel));
++  }
++  if (on > 4095 || off > 4095) {
++    return absl::InvalidArgumentError("PWM count above 4095");
++  }
++  const uint8_t base = static_cast<uint8_t>(kLed0OnL + 4 * channel);
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, base, on & 0xFF));
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, base + 1, on >> 8));
++  BA_RETURN_IF_ERROR(bus_->WriteReg(address_, base + 2, off & 0xFF));
++  return bus_->WriteReg(address_, base + 3, off >> 8);
++}
++
++}  // namespace baby_arm
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.h b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.h
+new file mode 100644
+index 00000000..57d635f7
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685.h
+@@ -0,0 +1,51 @@
++// Copyright 2026 Intrinsic Innovation LLC
++// Licensed under the Apache License, Version 2.0.
++//
++// PCA9685 16-channel PWM driver register layer. Register sequences mirror the
++// repository's PCA9685.py (init, set_pwm_freq, set_pwm, disable/enable all).
++// All hardware access goes through I2cBus so the logic is testable without a
++// device; a QNX devctl(DCMD_I2C_*) implementation is a separate, later step.
++#ifndef INTRINSIC_ICON_HARDWARE_MODULES_BABY_ARM_PCA9685_H_
++#define INTRINSIC_ICON_HARDWARE_MODULES_BABY_ARM_PCA9685_H_
++
++#include <cstdint>
++
++#include "absl/status/status.h"
++#include "absl/status/statusor.h"
++
++namespace baby_arm {
++
++class I2cBus {
++ public:
++  virtual ~I2cBus() = default;
++  virtual absl::Status WriteReg(uint8_t slave, uint8_t reg, uint8_t value) = 0;
++  virtual absl::StatusOr<uint8_t> ReadReg(uint8_t slave, uint8_t reg) = 0;
++  virtual void SleepMs(int ms) = 0;
++};
++
++class Pca9685 {
++ public:
++  static constexpr uint8_t kDefaultAddress = 0x40;
++  static constexpr int kNumChannels = 16;
++
++  Pca9685(I2cBus* bus, uint8_t address = kDefaultAddress)
++      : bus_(bus), address_(address) {}
++
++  // Outputs off, oscillator awake (the repo's __init__ sequence).
++  absl::Status Init();
++  // 24..1526 Hz, as in the repo (servos use 50).
++  absl::Status SetPwmFrequency(double freq_hz);
++  // Writes the channel's on/off counts (0..4095).
++  absl::Status SetPwm(int channel, uint16_t on, uint16_t off);
++  // Single-register full-off / enable of every channel.
++  absl::Status DisableAll();
++  absl::Status EnableAll();
++
++ private:
++  I2cBus* bus_;
++  uint8_t address_;
++};
++
++}  // namespace baby_arm
++
++#endif  // INTRINSIC_ICON_HARDWARE_MODULES_BABY_ARM_PCA9685_H_
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685_test.cc b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685_test.cc
+new file mode 100644
+index 00000000..cb027520
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/pca9685_test.cc
+@@ -0,0 +1,123 @@
++// Copyright 2026 Intrinsic Innovation LLC
++// Licensed under the Apache License, Version 2.0.
++#include "intrinsic/icon/hardware_modules/baby_arm/pca9685.h"
++
++#include <cstdint>
++#include <map>
++#include <vector>
++
++#include <gtest/gtest.h>
++
++namespace baby_arm {
++namespace {
++
++struct Write { uint8_t slave, reg, value; };
++
++class FakeBus : public I2cBus {
++ public:
++  absl::Status WriteReg(uint8_t slave, uint8_t reg, uint8_t value) override {
++    if (fail_writes) return absl::UnavailableError("bus down");
++    writes.push_back({slave, reg, value});
++    regs[reg] = value;
++    return absl::OkStatus();
++  }
++  absl::StatusOr<uint8_t> ReadReg(uint8_t, uint8_t reg) override {
++    if (fail_reads) return absl::UnavailableError("bus down");
++    return regs[reg];
++  }
++  void SleepMs(int ms) override { slept += ms; }
++  std::vector<Write> writes;
++  std::map<uint8_t, uint8_t> regs;
++  int slept = 0;
++  bool fail_writes = false, fail_reads = false;
++};
++
++TEST(Pca9685, DisableAllIsOneFullOffWrite) {
++  FakeBus bus;
++  Pca9685 chip(&bus);
++  ASSERT_TRUE(chip.DisableAll().ok());
++  ASSERT_EQ(bus.writes.size(), 1u);
++  EXPECT_EQ(bus.writes[0].slave, 0x40);
++  EXPECT_EQ(bus.writes[0].reg, 0xFD);
++  EXPECT_EQ(bus.writes[0].value, 0x10);
++  ASSERT_TRUE(chip.EnableAll().ok());
++  EXPECT_EQ(bus.writes[1].reg, 0xFD);
++  EXPECT_EQ(bus.writes[1].value, 0x00);
++}
++
++TEST(Pca9685, InitMatchesRepoSequence) {
++  FakeBus bus;
++  bus.regs[0x00] = 0x11;  // MODE1 reads back with SLEEP set
++  Pca9685 chip(&bus);
++  ASSERT_TRUE(chip.Init().ok());
++  ASSERT_EQ(bus.writes.size(), 4u);
++  EXPECT_EQ(bus.writes[0].reg, 0xFD);  // outputs off first
++  EXPECT_EQ(bus.writes[1].reg, 0x01);  // MODE2 = OUTDRV | 0x20
++  EXPECT_EQ(bus.writes[1].value, 0x24);
++  EXPECT_EQ(bus.writes[2].reg, 0x00);  // MODE1 = ALLCALL
++  EXPECT_EQ(bus.writes[2].value, 0x01);
++  EXPECT_EQ(bus.writes[3].reg, 0x00);  // MODE1 woken: SLEEP cleared
++  EXPECT_EQ(bus.writes[3].value, 0x01);
++  EXPECT_EQ(bus.slept, 10);
++}
++
++TEST(Pca9685, Prescale50HzIs121) {
++  FakeBus bus;
++  bus.regs[0x00] = 0x01;
++  Pca9685 chip(&bus);
++  ASSERT_TRUE(chip.SetPwmFrequency(50.0).ok());
++  // sleep, prescale, restore, restart
++  ASSERT_EQ(bus.writes.size(), 4u);
++  EXPECT_EQ(bus.writes[0].value, 0x11);
++  EXPECT_EQ(bus.writes[1].reg, 0xFE);
++  EXPECT_EQ(bus.writes[1].value, 121);
++  EXPECT_EQ(bus.writes[2].value, 0x01);
++  EXPECT_EQ(bus.writes[3].value, 0x81);
++}
++
++TEST(Pca9685, FrequencyBounds) {
++  FakeBus bus;
++  Pca9685 chip(&bus);
++  EXPECT_FALSE(chip.SetPwmFrequency(23.0).ok());
++  EXPECT_FALSE(chip.SetPwmFrequency(1527.0).ok());
++  EXPECT_FALSE(chip.SetPwmFrequency(0.0).ok());
++  EXPECT_TRUE(bus.writes.empty());
++}
++
++TEST(Pca9685, SetPwmWritesFourRegisters) {
++  FakeBus bus;
++  Pca9685 chip(&bus);
++  ASSERT_TRUE(chip.SetPwm(2, 0, 0x03F4).ok());  // 1012
++  ASSERT_EQ(bus.writes.size(), 4u);
++  EXPECT_EQ(bus.writes[0].reg, 0x06 + 8);
++  EXPECT_EQ(bus.writes[1].reg, 0x07 + 8);
++  EXPECT_EQ(bus.writes[2].reg, 0x08 + 8);
++  EXPECT_EQ(bus.writes[2].value, 0xF4);
++  EXPECT_EQ(bus.writes[3].reg, 0x09 + 8);
++  EXPECT_EQ(bus.writes[3].value, 0x03);
++}
++
++TEST(Pca9685, SetPwmValidatesArguments) {
++  FakeBus bus;
++  Pca9685 chip(&bus);
++  EXPECT_FALSE(chip.SetPwm(-1, 0, 100).ok());
++  EXPECT_FALSE(chip.SetPwm(16, 0, 100).ok());
++  EXPECT_FALSE(chip.SetPwm(0, 0, 4096).ok());
++  EXPECT_TRUE(bus.writes.empty());
++}
++
++TEST(Pca9685, BusErrorsPropagate) {
++  FakeBus bus;
++  bus.fail_writes = true;
++  Pca9685 chip(&bus);
++  EXPECT_FALSE(chip.Init().ok());
++  EXPECT_FALSE(chip.SetPwm(0, 0, 100).ok());
++  EXPECT_FALSE(chip.DisableAll().ok());
++  bus.fail_writes = false;
++  bus.fail_reads = true;
++  EXPECT_FALSE(chip.Init().ok());
++  EXPECT_FALSE(chip.SetPwmFrequency(50.0).ok());
++}
++
++}  // namespace
++}  // namespace baby_arm
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.cc b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.cc
+new file mode 100644
+index 00000000..5f8ad67a
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.cc
+@@ -0,0 +1,65 @@
++// Copyright 2026 Intrinsic Innovation LLC
++// Licensed under the Apache License, Version 2.0.
++#include "intrinsic/icon/hardware_modules/baby_arm/servo_mapping.h"
++
++#include <algorithm>
++#include <cmath>
++
++#include "absl/status/status.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
++
++namespace baby_arm {
++namespace {
++constexpr double kPi = 3.14159265358979323846;
++
++absl::Status Validate(const ServoSpec& s) {
++  if (!(s.range_deg > 0.0) || !std::isfinite(s.range_deg)) {
++    return absl::InvalidArgumentError("servo range must be positive and finite");
++  }
++  if (s.min_pulse >= s.max_pulse || s.max_pulse > 4095) {
++    return absl::InvalidArgumentError(absl::StrCat(
++        "invalid pulse limits [", s.min_pulse, ", ", s.max_pulse, "]"));
++  }
++  return absl::OkStatus();
++}
++}  // namespace
++
++const std::array<ServoSpec, kNumServos>& DefaultServoSpecs() {
++  static const std::array<ServoSpec, kNumServos> kSpecs = {{
++      {270.0, 602, 1012},  // base
++      {270.0, 602, 1012},  // shoulder
++      {270.0, 602, 1012},  // elbow
++      {180.0, 602, 1012},  // wrist pitch
++      {180.0, 602, 1012},  // wrist roll
++      {180.0, 620, 930},   // gripper
++  }};
++  return kSpecs;
++}
++
++absl::StatusOr<PulseResult> RadiansToPulse(const ServoSpec& spec, double radians) {
++  if (absl::Status s = Validate(spec); !s.ok()) return s;
++  if (!std::isfinite(radians)) {
++    return absl::InvalidArgumentError("joint position is not finite");
++  }
++  const double half = spec.range_deg * kPi / 360.0;  // radians at each end
++  const double clamped_rad = std::clamp(radians, -half, half);
++  const double fraction = 0.5 + 0.5 * clamped_rad / half;  // 0 .. 1
++  const double pulse =
++      spec.min_pulse + fraction * (spec.max_pulse - spec.min_pulse);
++  PulseResult r;
++  r.pulse = static_cast<uint16_t>(
++      std::clamp<long>(std::lround(pulse), spec.min_pulse, spec.max_pulse));
++  r.clamped = clamped_rad != radians;
++  return r;
++}
++
++absl::StatusOr<double> PulseToRadians(const ServoSpec& spec, uint16_t pulse) {
++  if (absl::Status s = Validate(spec); !s.ok()) return s;
++  const double half = spec.range_deg * kPi / 360.0;
++  const double p = std::clamp<double>(pulse, spec.min_pulse, spec.max_pulse);
++  const double fraction = (p - spec.min_pulse) / (spec.max_pulse - spec.min_pulse);
++  return (2.0 * fraction - 1.0) * half;
++}
++
++}  // namespace baby_arm
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.h b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.h
+new file mode 100644
+index 00000000..2f91aa43
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping.h
+@@ -0,0 +1,44 @@
++// Copyright 2026 Intrinsic Innovation LLC
++// Licensed under the Apache License, Version 2.0.
++//
++// Joint position <-> PCA9685 pulse mapping for the Baby Robot Arm
++// (https://github.com/qnx/Baby-Robot-Arm-with-Gamepad-Control).
++// Values mirror src/arm_controller/src/arm_control.py: a joint position runs
++// linearly over the servo's angle range (centre = 0 rad) onto [min, max] pulse.
++#ifndef INTRINSIC_ICON_HARDWARE_MODULES_BABY_ARM_SERVO_MAPPING_H_
++#define INTRINSIC_ICON_HARDWARE_MODULES_BABY_ARM_SERVO_MAPPING_H_
++
++#include <array>
++#include <cstdint>
++
++#include "absl/status/statusor.h"
++
++namespace baby_arm {
++
++inline constexpr int kNumServos = 6;  // base, shoulder, elbow, wrist pitch, wrist roll, gripper
++
++struct ServoSpec {
++  double range_deg;   // full travel of the servo; position 0 rad is the centre
++  uint16_t min_pulse;  // PCA9685 "off" count at one end of the travel
++  uint16_t max_pulse;  // ... and at the other end
++};
++
++// Per-servo values from arm_control.py (SERVO_ANGLE_RANGE_DEG, SERVO_PWM_LIMITS).
++const std::array<ServoSpec, kNumServos>& DefaultServoSpecs();
++
++struct PulseResult {
++  uint16_t pulse;  // PCA9685 off count (0..4095), always inside [min, max]
++  bool clamped;    // the requested position was outside the servo travel
++};
++
++// Radians -> pulse. Fails for a non-finite position or an invalid spec;
++// positions outside +-range/2 are clamped (and reported), never extrapolated.
++absl::StatusOr<PulseResult> RadiansToPulse(const ServoSpec& spec, double radians);
++
++// Pulse -> radians (inverse, for reporting the last commanded position).
++// Fails for an invalid spec; pulses outside [min, max] are clamped.
++absl::StatusOr<double> PulseToRadians(const ServoSpec& spec, uint16_t pulse);
++
++}  // namespace baby_arm
++
++#endif  // INTRINSIC_ICON_HARDWARE_MODULES_BABY_ARM_SERVO_MAPPING_H_
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping_test.cc b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping_test.cc
+new file mode 100644
+index 00000000..30909ac1
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/servo_mapping_test.cc
+@@ -0,0 +1,89 @@
++// Copyright 2026 Intrinsic Innovation LLC
++// Licensed under the Apache License, Version 2.0.
++#include "intrinsic/icon/hardware_modules/baby_arm/servo_mapping.h"
++
++#include <cmath>
++#include <limits>
++
++#include <gtest/gtest.h>
++
++namespace baby_arm {
++namespace {
++
++constexpr double kPi = 3.14159265358979323846;
++
++TEST(ServoMapping, CentreMapsToMidPulse) {
++  for (const ServoSpec& s : DefaultServoSpecs()) {
++    auto r = RadiansToPulse(s, 0.0);
++    ASSERT_TRUE(r.ok());
++    EXPECT_NEAR(r->pulse, (s.min_pulse + s.max_pulse) / 2.0, 1.0);
++    EXPECT_FALSE(r->clamped);
++  }
++}
++
++TEST(ServoMapping, EndsMapToLimits) {
++  const ServoSpec& base = DefaultServoSpecs()[0];  // 270 deg
++  const double half = 135.0 * kPi / 180.0;
++  EXPECT_EQ(RadiansToPulse(base, -half)->pulse, base.min_pulse);
++  EXPECT_EQ(RadiansToPulse(base, half)->pulse, base.max_pulse);
++  const ServoSpec& grip = DefaultServoSpecs()[5];  // 180 deg, 620..930
++  EXPECT_EQ(RadiansToPulse(grip, -kPi / 2)->pulse, 620);
++  EXPECT_EQ(RadiansToPulse(grip, kPi / 2)->pulse, 930);
++}
++
++TEST(ServoMapping, OutOfRangeIsClampedAndReported) {
++  const ServoSpec& s = DefaultServoSpecs()[3];
++  auto hi = RadiansToPulse(s, 10.0);
++  auto lo = RadiansToPulse(s, -10.0);
++  ASSERT_TRUE(hi.ok() && lo.ok());
++  EXPECT_EQ(hi->pulse, s.max_pulse);
++  EXPECT_EQ(lo->pulse, s.min_pulse);
++  EXPECT_TRUE(hi->clamped);
++  EXPECT_TRUE(lo->clamped);
++}
++
++TEST(ServoMapping, MonotonicAndWithinLimits) {
++  const ServoSpec& s = DefaultServoSpecs()[1];
++  int prev = -1;
++  for (double r = -2.5; r <= 2.5; r += 0.01) {
++    auto p = RadiansToPulse(s, r);
++    ASSERT_TRUE(p.ok());
++    EXPECT_GE(p->pulse, s.min_pulse);
++    EXPECT_LE(p->pulse, s.max_pulse);
++    EXPECT_GE(p->pulse, prev);
++    prev = p->pulse;
++  }
++}
++
++TEST(ServoMapping, RejectsNonFinite) {
++  const ServoSpec& s = DefaultServoSpecs()[0];
++  EXPECT_FALSE(RadiansToPulse(s, std::nan("")).ok());
++  EXPECT_FALSE(RadiansToPulse(s, std::numeric_limits<double>::infinity()).ok());
++}
++
++TEST(ServoMapping, RejectsInvalidSpec) {
++  EXPECT_FALSE(RadiansToPulse({0.0, 600, 1000}, 0.0).ok());
++  EXPECT_FALSE(RadiansToPulse({180.0, 1000, 600}, 0.0).ok());
++  EXPECT_FALSE(RadiansToPulse({180.0, 600, 5000}, 0.0).ok());
++  EXPECT_FALSE(PulseToRadians({180.0, 600, 600}, 600).ok());
++}
++
++TEST(ServoMapping, RoundTripWithinOneCount) {
++  const ServoSpec& s = DefaultServoSpecs()[0];
++  const double count_rad = (270.0 * kPi / 180.0) / (s.max_pulse - s.min_pulse);
++  for (double r = -2.3; r <= 2.3; r += 0.07) {
++    auto p = RadiansToPulse(s, r);
++    auto back = PulseToRadians(s, p->pulse);
++    ASSERT_TRUE(p.ok() && back.ok());
++    EXPECT_NEAR(*back, r, count_rad);
++  }
++}
++
++TEST(ServoMapping, PulseToRadiansClampsInput) {
++  const ServoSpec& s = DefaultServoSpecs()[0];
++  EXPECT_NEAR(*PulseToRadians(s, 0), -135.0 * kPi / 180.0, 1e-9);
++  EXPECT_NEAR(*PulseToRadians(s, 4095), 135.0 * kPi / 180.0, 1e-9);
++}
++
++}  // namespace
++}  // namespace baby_arm
+-- 
+2.34.1
+

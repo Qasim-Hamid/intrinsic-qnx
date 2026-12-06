@@ -26,3 +26,7 @@ A hardware module (like `loopback_hardware_module` and the UR module) advertises
 5. Safety: servos released on stop, limits enforced in the module, documented "open loop" caveat.
 
 Effort estimate: module and tests are small; the kinematic model and the QNX-on-Pi I2C bring-up are the unknowns that decide the schedule.
+
+## Progress 2026-12-06: step 1-2 done (hardware independent)
+`intrinsic_control/intrinsic/icon/hardware_modules/baby_arm/` (patch `patches/0011-*`): `servo_mapping` (radians <-> PCA9685 pulse, clamp + report, validation) and `pca9685` (register layer over an `I2cBus` interface, sequences from the repo's `PCA9685.py`), with `servo_mapping_test` (8 tests) and `pca9685_test` (7 tests, fake bus asserts exact register writes, e.g. 50 Hz prescale 121).
+Evidence: host (Linux) run of both targets PASSED (15/15, Bazel log). Cross-compiles for QNX x86_64 and aarch64 with 0 errors. NOT run on QNX or any hardware (not in the runner manifests). Still open: devctl I2C bus, ICON module wrapper, kinematic model, Pi bring-up.
