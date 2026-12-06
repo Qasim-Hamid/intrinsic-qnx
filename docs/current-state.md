@@ -130,3 +130,14 @@ Developer-provided output (VM 192.168.122.64, `_250hz` configs, period 4000 us).
   allocation (malloc guard is disabled in these configs). Not verified.
 - Rate summary on this VM: 100 Hz headroom 3561 us of 10000 us (validated);
   250 Hz fits in steady state but overruns at action starts; 500 Hz not sustainable.
+
+## 2026-12-06: malloc guard is a no-op on QNX
+
+`intrinsic_control/intrinsic/icon/utils/malloc_guard_qnx.cc` (earlier port step)
+implements the whole malloc guard API as stubs: `IsMallocGuarded()` and
+`AreMallocGuardHooksInstalled()` return false and `SetGlobalMallocGuardReaction`
+does nothing. Setting `disable_malloc_guard: false` therefore detects nothing on
+QNX, so no allocation-free real-time evidence exists, and the 250 Hz overrun cause
+(possible allocation at action start) cannot be checked with the guard. Real
+options: an LD_PRELOAD malloc interposer that logs calls from the ICON realtime
+thread, or porting the PLT-hook guard to QNX ELF. Neither is started.
