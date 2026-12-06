@@ -124,3 +124,19 @@ Developer-provided output (VM 192.168.122.64, `_500hz` configs, period 2000 us).
   10000 us) is the validated rate. Not a correctness failure.
 - Next: try 250 Hz (4000 us) with `qnx_*_tending_250hz.textproto`. Possible
   causes of the 630 us Before_update and the motion spikes were not investigated.
+
+## 2026-12-06: Milestone 18 tending demo at 250 Hz on QNX - functional pass, 21 overruns
+
+Developer-provided output (VM 192.168.122.64, `_250hz` configs, period 4000 us).
+
+- Functional: `--mode=tend --cycles=3` passed (all waypoints 0.00000 rad, all
+  gripper/vise confirmations, cycle times 9.84 s, 7.79 s, 7.80 s). No crash.
+- Timing: ICON cycle 10000: minimum headroom -2040 us (worst cycle ~6.0 ms),
+  21 overruns in 10000 cycles (0.2%, vs 5.9% at 500 Hz), page faults 0. Only
+  the cycle-10000 report was captured before ICON was stopped.
+- Every logged overrun coincides with a `Started Action` of a point_to_point_move
+  (Update 3.2-5.2 ms, Before_update ~740 us); steady-state cycles fit the period.
+  Likely cause: trajectory/action setup work inside the realtime update, possibly
+  allocation (malloc guard is disabled in these configs). Not verified.
+- Rate summary on this VM: 100 Hz headroom 3561 us of 10000 us (validated);
+  250 Hz fits in steady state but overruns at action starts; 500 Hz not sustainable.
