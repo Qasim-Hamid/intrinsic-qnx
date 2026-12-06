@@ -22,3 +22,8 @@
 3. Re-measure timer tick and wake-up latency (`tests/rt_bench/rt_latency`); the 1.5 ms spin margin assumes a 1 ms tick.
 4. Re-run the whole manifest on an aarch64 target; update the runner target and ELF machine check.
 5. Disk: target images are small (the x86 VM `/tmp` is ~1.9 GB); keep binaries stripped.
+
+## UR simulator status (2026-12-06)
+- Docker image `universalrobots/ursim_e-series:latest` pulled (host disk now 86%). `docker run -d --name ursim -e ROBOT_MODEL=UR5 -p 29999:29999 -p 30001-30004:30001-30004 universalrobots/ursim_e-series` starts; RTDE (port 30004) answers the protocol-version handshake within seconds (reply `00045601`). The container is stopped when not in use.
+- Not done: running the QNX `ur_module_main` against it. Open points: the module config (`UniversalRobotsModuleConfig`: `robot_ip` = host `192.168.122.1`, `reverse_interface.reverse_ip` = the VM `192.168.122.63` so the robot can connect back), putting the simulated robot in remote control with power on and brake release, the ICON part config for a UR5e on `ur_module` (the loopback configs use the loopback module's parts), and a runner entry. The module is built for 500 Hz and drives the realtime clock; expect jitter through Docker and the VM bridge, so a functional check is the realistic goal.
+- Iteration cost: each runner run executes the whole manifest (~70 min). A small separate approved manifest for the UR entries would make iteration practical; this changes the approved runner policy, so it needs your decision.
