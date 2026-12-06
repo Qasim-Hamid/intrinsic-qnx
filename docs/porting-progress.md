@@ -70,4 +70,39 @@ fault counts 0; clean shutdown. Not covered: wake-up jitter, load, joint motion,
 malloc guard (disabled), client RPCs.
 Evidence: `test-results/m16_realtime_manual_20261205.log`.
 
-Review follow-up (M17): BUILD PASSED - NOT RUNTIME TESTED (`build/m17-review-fixes/`).
+Review follow-up (M17): MANUALLY TESTED - PASSED (developer run 2026-12-05: scheduling test 4/4, about 168 s real-time run, minimum headroom 9107 us of 10000 us at cycle 10000, clean shutdown).
+
+### M18 reduced tending demo (2026-12-05): BUILD PASSED - NOT RUNTIME TESTED
+
+See `docs/tending-demo-plan.md`. Target run pending: `build/m19-tending/RUN.md`.
+
+### M18 unit tests on QNX (2026-12-05): MANUALLY TESTED - PASSED
+
+Digital I/O loopback tests, shared-memory manager/lockstep tests after the
+portability change, thread scheduling test and earlier milestone regression
+tests: 9/9 passed on the VM (`test-results/qnx_tests_20261205_223319.log`). Tending demo end to end: BUILD PASSED - NOT RUNTIME TESTED.
+
+## 2026-12-06: Milestone 18 tending demo on QNX - developer-run result
+
+Developer-provided output (VM 192.168.122.64, 100 Hz, `--realtime=true`, four
+processes: world server, loopback module, ICON, client). Package
+`build/m19-tending` with `qnx_icon_runtime.stripped` including the 4 MiB default
+thread stack change (ICON log: "Default thread stack size: 4194304 bytes").
+
+- Client `--mode=status`: parts (2) adio, arm; ENABLED; 14 action types; OK.
+- Client `--mode=tend --cycles=3`: 3 cycles of 8 waypoints each, every waypoint
+  worst joint error 0.00000 rad, gripper/vise confirmations (closed/open) as
+  expected, cycle times 9.99 s, 7.97 s, 7.97 s; final OK. ICON session finished
+  cleanly (session 0 cleaned up).
+- ICON cycle 10000: minimum headroom 3561 us of 10000 us; page faults 0.
+- Earlier run with the previous binary (default 256 KiB stacks): ICON
+  "Memory fault (core dumped)" right after "RealtimeStateManager is active".
+  After the stack change the same configuration ran to completion. The stack
+  cause is strongly supported by this before/after but the overflowing thread
+  was not identified (no core analysed).
+- Benign log noise: "Contexts are not equal" warnings (parallel part context),
+  "No explicit limits ... Using fallback limits", failed GetSafetyStatus during
+  startup, `joint_jogging` slot error for adio (expected).
+- Not covered: 500 Hz, malloc guard (disabled in these configs), real hardware.
+  Simulated arm only; waypoints not collision checked.
+

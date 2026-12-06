@@ -1,55 +1,112 @@
 {
   "schema_version": 2,
   "target": {
-    "host": "192.168.122.63",
+    "host": "192.168.122.64",
     "architecture": "x86_64"
   },
   "tests": [
     {
-      "path": "build/m10-probe-output/execroot/_main/bazel-out/k8-opt/bin/tests/qnx_workflow/qnx_realtime_privilege_probe",
+      "path": "intrinsic-core/bazel-bin/tests/qnx_workflow/qnx_realtime_privilege_probe",
       "remote_name": "qnx_realtime_privilege_probe",
-      "sha256": "7cbfd07d9cd0a194899b2e3dc799cc2dbfe8bc527939c072e561b5836335ea6b",
+      "sha256": "4cf96cafd8cf9760493002fd301bf9ffa884082847b69f4722bbc8dedd51ba4b",
       "mode": "json_probe",
       "expected_status": {
-        "identity": ["PASS"],
-        "cpu_count": ["PASS"],
-        "sched_get": ["PASS"],
-        "sched_realtime_attempt": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
-        "qnx_runmask": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
-        "rlimit_memlock": ["PASS"],
-        "mlock": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
-        "munlock": ["PASS", "PRIVILEGE_REQUIRED", "EXPECTED_UNSUPPORTED"],
-        "clock_monotonic": ["PASS"],
-        "malloc_guard": ["PASS", "EXPECTED_UNSUPPORTED"]
+        "identity": [
+          "PASS"
+        ],
+        "cpu_count": [
+          "PASS"
+        ],
+        "sched_get": [
+          "PASS"
+        ],
+        "sched_realtime_attempt": [
+          "PASS",
+          "PRIVILEGE_REQUIRED",
+          "EXPECTED_UNSUPPORTED"
+        ],
+        "qnx_runmask": [
+          "PASS",
+          "PRIVILEGE_REQUIRED",
+          "EXPECTED_UNSUPPORTED"
+        ],
+        "rlimit_memlock": [
+          "PASS"
+        ],
+        "mlock": [
+          "PASS",
+          "PRIVILEGE_REQUIRED",
+          "EXPECTED_UNSUPPORTED"
+        ],
+        "munlock": [
+          "PASS",
+          "PRIVILEGE_REQUIRED",
+          "EXPECTED_UNSUPPORTED"
+        ],
+        "clock_monotonic": [
+          "PASS"
+        ],
+        "malloc_guard": [
+          "PASS",
+          "EXPECTED_UNSUPPORTED"
+        ]
       }
     },
     {
-      "path": "build/m8-ipc-output/execroot/_main/bazel-out/k8-opt/bin/intrinsic_control/intrinsic/icon/hal/hardware_module_proxy_process_test",
+      "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/hal/hardware_module_proxy_process_test",
       "remote_name": "hardware_module_proxy_process_test",
-      "sha256": "17670b4186e613b2b68b7e6c53591d8b2618230bcfcc71bfec6ddc8ebabad23c",
+      "sha256": "41502a9c42ba57d2883827051ba23938aa73cdadcad947f6958f97adf4e2ed89",
       "mode": "gtest",
       "expected_gtest_tests": 2
     },
     {
-      "path": "build/omts-demo-output/execroot/_main/bazel-out/k8-opt/bin/intrinsic_control/intrinsic/icon/hardware_modules/loopback/omts_shaped_joint_trajectory_test",
+      "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/hardware_modules/loopback/omts_shaped_joint_trajectory_test",
       "remote_name": "omts_shaped_joint_trajectory_test",
-      "sha256": "583153b4642afc21a40b453912a0044cde678643bd138aad91ec1917aac53a31",
+      "sha256": "031b2bfb4c44e4b7d53039b35d4e15d35d863f9030e46462f6f7a204dc84c80d",
       "mode": "gtest",
       "expected_gtest_tests": 1
     },
     {
       "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/cc_client/testing/rtcl_controller_fake_session_test",
       "remote_name": "rtcl_controller_fake_session_test",
-      "sha256": "46fb8962d70046f341b3c5acd1abbf539417285d8363513aaceb616ec4100007",
+      "sha256": "e89cde07a7078c4ddb5a510f87a041e07bf15540ba3f64f56abe3f6b67b15323",
       "mode": "gtest",
       "expected_gtest_tests": 60
     },
     {
       "path": "intrinsic-core/bazel-bin/tests/qnx_workflow/icon_in_process_runtime_smoke",
       "remote_name": "icon_in_process_runtime_smoke",
-      "sha256": "ca55df53c4f63b6739cd6b51e44f9892d96c1b2552508ace8960ede07abcf57b",
+      "sha256": "52129d80fff46938f30c0e8fcdf2e0421443758f5725b8b2bc7ae916eb0b6925",
       "mode": "gtest",
       "expected_gtest_tests": 1
+    },
+    {
+      "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test",
+      "remote_name": "loopback_joint_command_state_integration_test",
+      "sha256": "3af72cf850e40c391e08b2b76ca0ec5f2514b5719f1ee2fa318aae04c50721e9",
+      "mode": "gtest",
+      "expected_gtest_tests": 4
+    },
+    {
+      "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager_test",
+      "remote_name": "shared_memory_manager_test",
+      "sha256": "42f24b8fd8ca5995c77331cbea787aee1d6211915ef33b2c8ccf645f17171aa2",
+      "mode": "gtest",
+      "expected_gtest_tests": 2
+    },
+    {
+      "path": "intrinsic-core/bazel-bin/intrinsic_control/intrinsic/icon/interprocess/shared_memory_lockstep/shared_memory_lockstep_test",
+      "remote_name": "shared_memory_lockstep_test",
+      "sha256": "92abbeb223ae05052d893b7cae5b58e02e7516225d8c4d655ea93357115641ab",
+      "mode": "gtest",
+      "expected_gtest_tests": 4
+    },
+    {
+      "path": "intrinsic-core/bazel-bin/tests/qnx_workflow/qnx_thread_scheduling_test",
+      "remote_name": "qnx_thread_scheduling_test",
+      "sha256": "14e26c0614f35312a183b3fadced51b29c4e18790d98ba778edff9a78548c6ec",
+      "mode": "gtest",
+      "expected_gtest_tests": 4
     }
   ]
 }

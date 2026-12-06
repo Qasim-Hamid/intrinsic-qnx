@@ -1,0 +1,6 @@
+QNX manifest test run
+Target: 192.168.122.63
+Manifest: /home/qachee/qnx-hackathon/intrinsic-qnx/tests/qnx-test-manifest.json
+Timeout: 120s
+Manifest SHA256: 2217b8d3f51cb19d471c839f7c0da141464e366bec5dd86f3d39a7e9a3b0539b
+ssh: connect to host 192.168.122.63 port 22: No route to host

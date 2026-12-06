@@ -584,3 +584,15 @@ Target `//tests/qnx_workflow:qnx_icon_runtime`, log `/tmp/qnx_icon_build_batch13
 ## 2026-12-05 — earlier milestone targets against commit 207d8a26: BUILD PASSED - NOT RUNTIME TESTED
 
 29 targets (IPC futex/lockstep/shared memory, HAL, loopback, kinematics test, controller bridge, server libs, cc_client and session tests, `//tests/qnx_workflow:all` incl. the runtime) built for QNX x86-64. Incremental build, `--bazelrc=/dev/null`; the only uncommitted paths in `intrinsic-core` are not referenced by build files. AArch64, a from-scratch build and the default `.bazelrc` were not checked. Earlier runtime results apply to the earlier binaries, not these rebuilds.
+
+## 2026-12-05: milestone 18 reduced tending demo — BUILD PASSED - NOT RUNTIME TESTED
+
+QNX (qcc, sandboxed host actions) builds: `qnx_world_server`,
+`qnx_icon_runtime`, `qnx_tending_client`, `loopback_hardware_module_main`,
+and tests `qnx_thread_scheduling_test`,
+`loopback_joint_command_state_integration_test`, `shared_memory_manager_test`,
+`shared_memory_lockstep_test`. Package: `build/m19-tending/`.
+Host (Linux, not QNX evidence): loopback 2/2, shared memory 2/2 and 4/4 tests
+passed; end-to-end tending run completed 2 cycles.
+
+Runtime: the 9 tests above passed on the QNX VM via the approved runner (`test-results/qnx_tests_20261205_223319.log`).

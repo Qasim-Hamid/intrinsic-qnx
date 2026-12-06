@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Manifest-driven runner. This is the only script permitted to deploy/run the
-# manifest-listed QNX ELF tests on 192.168.122.63.
-TARGET_HOST="192.168.122.63"
+# manifest-listed QNX ELF tests on 192.168.122.64.
+TARGET_HOST="192.168.122.64"
 TARGET_USER="root"
 SSH_KEY="${QNX_TEST_SSH_KEY:-$HOME/.ssh/qnx_test_ed25519}"
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -23,7 +23,7 @@ command -v jq >/dev/null || fail "jq is required"
 command -v file >/dev/null || fail "file is required"
 mkdir -p "$RESULTS_DIR"
 
-jq -e '.schema_version == 2 and .target.host == "192.168.122.63" and .target.architecture == "x86_64" and (.tests | length > 0)' "$MANIFEST" >/dev/null || fail "invalid manifest target/schema"
+jq -e '.schema_version == 2 and .target.host == "192.168.122.64" and .target.architecture == "x86_64" and (.tests | length > 0)' "$MANIFEST" >/dev/null || fail "invalid manifest target/schema"
 mapfile -t TESTS < <(jq -r '.tests[] | [.path,.remote_name,.sha256,.mode,(.expected_gtest_tests // 0 | tostring),((.expected_status // {}) | tojson)] | @tsv' "$MANIFEST")
 [[ "${#TESTS[@]}" -gt 0 ]] || fail "manifest has no tests"
 

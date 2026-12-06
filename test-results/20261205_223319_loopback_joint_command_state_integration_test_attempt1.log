@@ -1,0 +1,29 @@
+Running main() from gmock_main.cc
+[==========] Running 4 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from LoopbackJointCommandStateIntegrationTest
+[ RUN      ] LoopbackJointCommandStateIntegrationTest.ReflectsRepeatedCommands
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796528006.362410       1 loopback_hardware_module.cc:117] Configuring loopback module for 3 DOF
+I0000 00:00:1796528006.363213       1 loopback_hardware_module.cc:206] ICON is driving the loopback hardware module clock.
+[       OK ] LoopbackJointCommandStateIntegrationTest.ReflectsRepeatedCommands (1 ms)
+[----------] 1 test from LoopbackJointCommandStateIntegrationTest (1 ms total)
+
+[----------] 3 tests from LoopbackDigitalIoTest
+[ RUN      ] LoopbackDigitalIoTest.InputsAndOutputStatusMirrorCommands
+I0000 00:00:1796528006.363950       1 loopback_hardware_module.cc:117] Configuring loopback module for 1 DOF
+I0000 00:00:1796528006.364917       1 loopback_hardware_module.cc:206] ICON is driving the loopback hardware module clock.
+[       OK ] LoopbackDigitalIoTest.InputsAndOutputStatusMirrorCommands (1 ms)
+[ RUN      ] LoopbackDigitalIoTest.MoreOutputsThanInputsKeepsSignalsIndependent
+I0000 00:00:1796528006.365619       1 loopback_hardware_module.cc:117] Configuring loopback module for 1 DOF
+I0000 00:00:1796528006.366572       1 loopback_hardware_module.cc:206] ICON is driving the loopback hardware module clock.
+[       OK ] LoopbackDigitalIoTest.MoreOutputsThanInputsKeepsSignalsIndependent (1 ms)
+[ RUN      ] LoopbackDigitalIoTest.NoInterfacesWithoutConfiguredNames
+I0000 00:00:1796528006.367262       1 loopback_hardware_module.cc:117] Configuring loopback module for 1 DOF
+I0000 00:00:1796528006.367931       1 loopback_hardware_module.cc:206] ICON is driving the loopback hardware module clock.
+[       OK ] LoopbackDigitalIoTest.NoInterfacesWithoutConfiguredNames (1 ms)
+[----------] 3 tests from LoopbackDigitalIoTest (4 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 2 test suites ran. (6 ms total)
+[  PASSED  ] 4 tests.

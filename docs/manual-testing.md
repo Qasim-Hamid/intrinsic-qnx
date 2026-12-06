@@ -354,3 +354,50 @@ Procedure: copy `build/m16-realtime/` to the target, set
 `LD_LIBRARY_PATH=$PWD/lib`, run `qnx_thread_scheduling_test.stripped`, then
 `loopback_hardware_module_main.stripped --module_config_file=qnx_loopback_module_rt.textproto --realtime=true --logger_connection_timeout=0s --grpc_server_port=50051`
 and `qnx_icon_runtime.stripped --config_pbtxt_file=qnx_icon_loopback_rt.textproto --use_runtime_asset_fallback=false --icon_server_port=8128`.
+
+### M17 (2026-12-05) — MANUALLY TESTED - PASSED
+
+Committed pinning fix with review follow-ups, `build/m17-review-fixes/`; developer run recorded in `test-results/m16_realtime_manual_20261205.log`.
+
+### 2026-12-05 21:06: automated runner, milestone 18 - NOT RUN
+
+9-test manifest passed local validation. Connection to 192.168.122.63 failed
+(`No route to host`); nothing deployed or executed. Log:
+`test-results/qnx_tests_20261205_210609.log`.
+
+### 2026-12-05 22:33: approved runner on 192.168.122.64 - MANUALLY TESTED - PASSED
+
+Developer ran `scripts/qnx-test-runner.sh` (attempt 1 of 3): `RESULT: PASSED`.
+Log: `test-results/qnx_tests_20261205_223319.log` (manifest SHA256 855596f9...). All 9 manifest tests passed on QNX 8.0.0
+x86pc (2 CPUs): `qnx_realtime_privilege_probe`, `hardware_module_proxy_process_test`
+(2), `omts_shaped_joint_trajectory_test` (1), `rtcl_controller_fake_session_test`
+(60), `icon_in_process_runtime_smoke` (1), `loopback_joint_command_state_integration_test`
+(4, incl. the 3 digital I/O tests), `shared_memory_manager_test` (2),
+`shared_memory_lockstep_test` (4), `qnx_thread_scheduling_test` (4).
+This covers the unit tests only. The multi-process tending demo
+(`build/m19-tending/RUN.md`) is still NOT RUN on QNX.
+
+## 2026-12-06: Milestone 18 tending demo on QNX - developer-run result
+
+Developer-provided output (VM 192.168.122.64, 100 Hz, `--realtime=true`, four
+processes: world server, loopback module, ICON, client). Package
+`build/m19-tending` with `qnx_icon_runtime.stripped` including the 4 MiB default
+thread stack change (ICON log: "Default thread stack size: 4194304 bytes").
+
+- Client `--mode=status`: parts (2) adio, arm; ENABLED; 14 action types; OK.
+- Client `--mode=tend --cycles=3`: 3 cycles of 8 waypoints each, every waypoint
+  worst joint error 0.00000 rad, gripper/vise confirmations (closed/open) as
+  expected, cycle times 9.99 s, 7.97 s, 7.97 s; final OK. ICON session finished
+  cleanly (session 0 cleaned up).
+- ICON cycle 10000: minimum headroom 3561 us of 10000 us; page faults 0.
+- Earlier run with the previous binary (default 256 KiB stacks): ICON
+  "Memory fault (core dumped)" right after "RealtimeStateManager is active".
+  After the stack change the same configuration ran to completion. The stack
+  cause is strongly supported by this before/after but the overflowing thread
+  was not identified (no core analysed).
+- Benign log noise: "Contexts are not equal" warnings (parallel part context),
+  "No explicit limits ... Using fallback limits", failed GetSafetyStatus during
+  startup, `joint_jogging` slot error for adio (expected).
+- Not covered: 500 Hz, malloc guard (disabled in these configs), real hardware.
+  Simulated arm only; waypoints not collision checked.
+

@@ -570,3 +570,93 @@ QNX cross-build passed; artifacts `build/m17-review-fixes/`. NOT RUNTIME TESTED
 Open: children of pinned threads inherit the RT core (check UR/KUKA modules when
 built); multi-CPU sets must match a cluster; scheduling test gaps (runmask
 readback, inheritance, foreign-thread rejection, loaded target CPU).
+
+### M17 (2026-12-05) — MANUALLY TESTED - PASSED
+
+Committed pinning fix with review follow-ups, `build/m17-review-fixes/`; developer run recorded in `test-results/m16_realtime_manual_20261205.log`.
+
+## 2026-12-05: host tool builds for the UR5e scene file (milestone 18)
+
+- Errors (host, "for tool"): `c-ares` undeclared inclusion of
+  `include/ares_build.h`; then gRPC `status_helper` "does not depend on a
+  module exporting 'google/protobuf/any.upb.h'".
+- Cause: the build script forced `--spawn_strategy=local`. Unsandboxed actions
+  see undeclared source-tree headers (`external/c-ares+/include/ares_build.h`,
+  `external/grpc+/src/core/ext/upb-gen/google/protobuf/any.upb.h`), which come
+  before the generated ones on the include path.
+- First fix tried: a `single_version_override` deleting the c-ares header. It
+  got past c-ares. Removed again in favour of `--spawn_strategy=sandboxed`
+  (result recorded below).
+- Disk: developer authorized removing unused Docker images and build cache;
+  free space went from 4.8 GB to 14 GB. The `freellmapi` image (in use) kept.
+
+### Resolution (same day)
+
+- Built with `--spawn_strategy=sandboxed --sandbox_writable_path=$HOME/.qnx`
+  (without the second flag qcc cannot lock its license file). All host tools
+  built; no c-ares or gRPC patch needed. The c-ares override was removed.
+- qcc/GCC errors then fixed: missing returns after exhaustive switches in
+  `object_world_reservation.cc`, `object_world_proto_utils.cc` (2),
+  `object_world_updates_utils.cc` (2), `footprint_object_utils.cc`; multi-char
+  constant `'SOBJ'` in `scene_object_gzf.cc` (same numeric value).
+- `sdf_to_scene_object` failed on `base.dae`: the UR5e meshes were Git LFS
+  pointers. `scripts/fetch_lfs_assets.py` fetched 21 files (10.6 MB) from the
+  upstream repository with SHA-256 verification. They are marked
+  `skip-worktree` so they are not committed.
+- `//intrinsic_control/intrinsic/icon/control/services:qnx_world_server` builds.
+
+## 2026-12-05: host (Linux) build and end-to-end run of the tending demo
+
+- Linux build error: `shared_memory_manager.cc` "use of undeclared identifier
+  'Lockstep'". Fix: `lockstep.h`, `is_lockstep` and
+  `RemoveSegmentAfterInitializationFailure` are no longer QNX-only.
+- `LoopbackDigitalIoTest`: NOT_FOUND `icon_state` segment; test now advertises it.
+- Host run: ICON needs `--non_realtime` (no RT privileges) and aborted with
+  `mmap error: 11` (memlock limit about 2 GB); host runs preload a no-op
+  `mlockall`.
+- Client: FAILED_PRECONDITION "Watcher loop is already finished" on the second
+  motion; now resets the watcher loop. Two tending cycles then passed.
+
+## 2026-12-05: independent review of milestone 18 changes
+
+No critical or high findings. Fixed: client accepted NaN joint readings; I/O
+steps only checked the changed signal and did not reset latched outputs;
+`lockstep` target lacked `absl/status` and `<new>` on Linux; world server
+shutdown had no deadline; added two digital I/O tests; `RUN.md` notes the
+disabled malloc guard. Linux keeps upstream teardown (no lockstep cancel),
+now commented. Open: no automated test of the world server or of the client's
+failure paths; no test of the `AddLockstep` rollback.
+Host after fixes: loopback 4/4, shared memory 2/2 and 4/4, two tending cycles.
+
+### 2026-12-05 21:06: automated runner, milestone 18 - NOT RUN
+
+9-test manifest passed local validation. Connection to 192.168.122.63 failed
+(`No route to host`); nothing deployed or executed. Log:
+`test-results/qnx_tests_20261205_210609.log`.
+
+### 2026-12-05 22:33: runner passed on .64
+
+Earlier attempts: no route to host (.63, VM had moved); runner agent declined
+the new address (its instructions were fixed at session start); `ssh` is denied
+for the main session. Fix: VM address changed in runner, manifest, CLAUDE.md and
+agent definition; test key added by the developer; developer ran the runner:
+PASSED. The non-fatal `realpath` lines are missing old output roots.
+
+## 2026-12-06: first tending demo run on QNX - ICON "Memory fault (core dumped)"
+
+Developer run (VM .64): world server, module (RT) and ICON started; ICON loaded
+the UR5e from the world server, configured the `adio` and `arm` parts, entered RT
+mode and logged "Requesting EnableMotion" / "RealtimeStateManager is active", then
+crashed with `Memory fault (core dumped)`. The same sequence passed on the Linux
+host. No core file or backtrace yet.
+
+Hypothesis (not confirmed): stack overflow in an ICON realtime thread. QNX default
+thread stack is 256 KiB (`PTHREAD_DEFAULT_STACKSIZE` 0x40000); `ADIO::ADIOState`
+holds four `FixedVector`s of 64 blocks (hundreds of KiB), and on 2026-12-02 a
+486 KiB `PublishOutputWithAdioNames` on the stack caused the same fault at function
+entry in the RTCL fake-session test. M17's real-time run had no ADIO part.
+
+Change: `icon_main.cc` raises the default thread stack to 4 MiB on QNX
+(`pthread_attr_setdefaultstacksize`) and logs "Default thread stack size". Rebuilt
+`qnx_icon_runtime`; Linux code path unchanged. Result pending a target run.
+If it still crashes: collect the core file and use `ntox86_64-gdb` on the host.

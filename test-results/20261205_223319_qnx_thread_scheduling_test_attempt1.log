@@ -1,0 +1,26 @@
+Running main() from gmock_main.cc
+[==========] Running 4 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from QnxThreadSchedulingNormalTest
+[ RUN      ] QnxThreadSchedulingNormalTest.NormalThreadRunsAtNormalPriority
+[       OK ] QnxThreadSchedulingNormalTest.NormalThreadRunsAtNormalPriority (200 ms)
+[----------] 1 test from QnxThreadSchedulingNormalTest (200 ms total)
+
+[----------] 1 test from QnxThreadSchedulingErrorTest
+[ RUN      ] QnxThreadSchedulingErrorTest.RejectsMissingCpu
+[       OK ] QnxThreadSchedulingErrorTest.RejectsMissingCpu (0 ms)
+[----------] 1 test from QnxThreadSchedulingErrorTest (0 ms total)
+
+[----------] 2 tests from Cpus/QnxThreadSchedulingTest
+[ RUN      ] Cpus/QnxThreadSchedulingTest.RealtimeThreadStaysOnRequestedCpu/0
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796528007.026540       1 thread_utils.cc:343] Set CPU affinity of thread 2 to {0}.
+[       OK ] Cpus/QnxThreadSchedulingTest.RealtimeThreadStaysOnRequestedCpu/0 (199 ms)
+[ RUN      ] Cpus/QnxThreadSchedulingTest.RealtimeThreadStaysOnRequestedCpu/1
+I0000 00:00:1796528007.226198       1 thread_utils.cc:343] Set CPU affinity of thread 2 to {1}.
+[       OK ] Cpus/QnxThreadSchedulingTest.RealtimeThreadStaysOnRequestedCpu/1 (199 ms)
+[----------] 2 tests from Cpus/QnxThreadSchedulingTest (399 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 3 test suites ran. (600 ms total)
+[  PASSED  ] 4 tests.

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/usr/bin/bazel-real build *)",
+      "Bash(bazel build *)",
+      "Bash(./scripts/qnx-test-runner.sh)"
+    ],
+    "deny": [
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(rsync *)",
+      "Bash(./scripts/test-qnx-lockstep.sh)",
+      "Bash(./scripts/test-qnx-lockstep.sh *)"
+    ]
+  }
+}

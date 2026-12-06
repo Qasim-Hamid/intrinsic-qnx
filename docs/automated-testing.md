@@ -1,6 +1,6 @@
 # Automated QNX Testing
 
-The repository-managed runner validates approved QNX test executables on the dedicated QNX VM at `192.168.122.63`. Target execution is intentionally not performed by ordinary agents; only the controlled `qnx-test-runner` workflow may invoke the runner.
+The repository-managed runner validates approved QNX test executables on the dedicated QNX VM at `192.168.122.64`. Target execution is intentionally not performed by ordinary agents; only the controlled `qnx-test-runner` workflow may invoke the runner.
 
 ## Manifest
 

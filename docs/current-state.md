@@ -1,5 +1,19 @@
 # Current State — authoritative handoff
 
+## 2026-12-05 evening: milestone 18 (reduced tending demo) - BUILD PASSED - NOT RUNTIME TESTED
+
+- Everything is uncommitted. Target package: `build/m19-tending/` (`RUN.md`).
+- `tests/qnx-test-manifest.json`: 9 tests, current checksums. Runner attempt
+  failed before deployment: `No route to host` to 192.168.122.63
+  (`test-results/qnx_tests_20261205_210609.log`). VM last seen at .64.
+- Build: `--spawn_strategy=sandboxed --sandbox_writable_path=$HOME/.qnx`
+  (unsandboxed builds pick up undeclared headers). Use `--jobs=1` for the final
+  links; two parallel links exhausted memory.
+- UR5e meshes: `scripts/fetch_lfs_assets.py`; the 21 files are `skip-worktree`.
+- Host check (not QNX evidence): `scripts/host_tending_e2e.sh`.
+- Runner on .64: PASSED 9/9 (`test-results/qnx_tests_20261205_223319.log`). Next: developer runs `RUN.md` (world server, module, ICON, client).
+
+
 Last updated: 2026-12-05. Read this first in a fresh Claude or Codex session; do not replay old transcripts.
 
 ## Objective
@@ -57,3 +71,28 @@ cd intrinsic-core && /usr/bin/bazel-real --bazelrc=/dev/null build //tests/qnx_w
 ## Git state
 
 Committed locally on branch `qnx-port` in both repos (not pushed). `intrinsic-core` base is upstream `f93e479f`; its commit is exported to `patches/0001-*.patch`.
+
+## 2026-12-06: Milestone 18 tending demo on QNX - developer-run result
+
+Developer-provided output (VM 192.168.122.64, 100 Hz, `--realtime=true`, four
+processes: world server, loopback module, ICON, client). Package
+`build/m19-tending` with `qnx_icon_runtime.stripped` including the 4 MiB default
+thread stack change (ICON log: "Default thread stack size: 4194304 bytes").
+
+- Client `--mode=status`: parts (2) adio, arm; ENABLED; 14 action types; OK.
+- Client `--mode=tend --cycles=3`: 3 cycles of 8 waypoints each, every waypoint
+  worst joint error 0.00000 rad, gripper/vise confirmations (closed/open) as
+  expected, cycle times 9.99 s, 7.97 s, 7.97 s; final OK. ICON session finished
+  cleanly (session 0 cleaned up).
+- ICON cycle 10000: minimum headroom 3561 us of 10000 us; page faults 0.
+- Earlier run with the previous binary (default 256 KiB stacks): ICON
+  "Memory fault (core dumped)" right after "RealtimeStateManager is active".
+  After the stack change the same configuration ran to completion. The stack
+  cause is strongly supported by this before/after but the overflowing thread
+  was not identified (no core analysed).
+- Benign log noise: "Contexts are not equal" warnings (parallel part context),
+  "No explicit limits ... Using fallback limits", failed GetSafetyStatus during
+  startup, `joint_jogging` slot error for adio (expected).
+- Not covered: 500 Hz, malloc guard (disabled in these configs), real hardware.
+  Simulated arm only; waypoints not collision checked.
+

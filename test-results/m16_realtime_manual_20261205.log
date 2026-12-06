@@ -39,3 +39,22 @@ other threads: 10r, runmask 0x3
 ICON SIGINT 22:04:49: main loop exit status OK, modules deactivated, sessions closed.
   One "Timed out reading from Part status queue" 1 s later (also seen non-realtime).
 Module: kDeactivating -> kDeactivated; SIGINT 22:04:57; shutdown complete with code 0.
+
+== second run, same M16 binaries (identified by log line thread_utils.cc:236 from the new thread) ==
+22:13:31 RT mode entered, motion enabled; 22:15:11 cycle 10000: minimum headroom 8958 us of 10000 us; page faults 0.
+pidin: module threads 4-6 40f, 7-8 45f, runmask 0x2; ICON thread 16 45f, runmask 0x2; all others runmask 0x3.
+No shutdown output provided.
+
+== M17: committed fix (intrinsic-core efe66e02), binaries build/m17-review-fixes ==
+Identified by log line thread_utils.cc:343, printed by the creator thread.
+qnx_thread_scheduling_test: 4/4 passed (asserts SCHED_FIFO 45 and CPU 0/1 placement).
+22:17:20 module threads 4-8 set to CPU 1. 22:17:34 ICON thread 16 set to CPU 1.
+22:17:34.871 RT mode entered; kMotionEnabled 22:17:34.901.
+22:19:14 cycle 10000: minimum headroom 9107 us of 10000 us; page faults 0|0|0|0.
+22:20:23 ICON SIGINT: main loop exit status OK, modules deactivated, sessions closed
+  (one "Timed out reading from Part status queue", as in earlier runs).
+22:20:32 module SIGINT: shutdown complete with code 0.
+Run about 168 s in RT mode.
+pidin (later paste, from m17-review-fixes, ICON pid 1310748): thread 16 45f,
+thread 15 10o, thread 21 10r DEAD (cause not investigated), others 10r.
+No rmasks or module pidin listing for these binaries.
