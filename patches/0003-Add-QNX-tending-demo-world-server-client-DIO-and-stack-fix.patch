@@ -1,0 +1,1158 @@
+From cc881a01028690e30e8c54f78a7e7d0afa6987d0 Mon Sep 17 00:00:00 2001
+From: Qasim-Hamid <qasimhamid222@gmail.com>
+Date: Sat, 5 Dec 2026 22:54:38 -0500
+Subject: [PATCH] Add QNX tending demo: world server, tending client, loopback
+ digital I/O, thread stack and portability fixes
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../footprints/object_world_reservation.cc    |   3 +
+ .../world/objects/footprint_object_utils.cc   |   3 +
+ .../world/objects/object_world_proto_utils.cc |   4 +
+ .../objects/object_world_updates_utils.cc     |   4 +
+ .../loopback/loopback_config.proto            |   8 +
+ .../intrinsic/icon/control/services/BUILD     |  28 ++-
+ .../icon/control/services/qnx_world_server.cc |  99 ++++++++
+ .../icon/hardware_modules/loopback/BUILD      |   3 +
+ .../loopback/loopback_hardware_module.cc      |  42 +++-
+ .../loopback/loopback_hardware_module.h       |  11 +
+ ...ck_joint_command_state_integration_test.cc | 137 ++++++++++
+ .../shared_memory_manager.cc                  |   6 +-
+ .../shared_memory_manager.h                   |   4 +-
+ .../intrinsic/icon/server/icon_main.cc        |  21 ++
+ .../models/robot_definitions/ur/BUILD         |   1 +
+ .../intrinsic/scene/util/scene_object_gzf.cc  |   4 +-
+ intrinsic_sdk/intrinsic/util/thread/BUILD     |   1 +
+ .../intrinsic/util/thread/lockstep.cc         |   4 +-
+ .../intrinsic/util/thread/lockstep.h          |   2 -
+ intrinsic_sdk/third_party/zenoh_c/BUILD.bazel |   1 +
+ .../third_party/zenoh_c/zenoh_shm_path.patch  | 127 +++++-----
+ tests/qnx_workflow/BUILD                      |  24 ++
+ tests/qnx_workflow/qnx_tending_client.cc      | 234 ++++++++++++++++++
+ 23 files changed, 690 insertions(+), 81 deletions(-)
+ create mode 100644 intrinsic_control/intrinsic/icon/control/services/qnx_world_server.cc
+ create mode 100644 tests/qnx_workflow/qnx_tending_client.cc
+
+diff --git a/intrinsic/choreographer/footprints/object_world_reservation.cc b/intrinsic/choreographer/footprints/object_world_reservation.cc
+index c329ba9e..1696d464 100644
+--- a/intrinsic/choreographer/footprints/object_world_reservation.cc
++++ b/intrinsic/choreographer/footprints/object_world_reservation.cc
+@@ -82,6 +82,9 @@ absl::StatusOr<ObjectWorldReservation> ObjectWorldReservation::FromProto(
+           "intrinsic_proto::skills::ObjectWorldReservation which has no "
+           "'object_type' set.");
+   }
++  // GCC does not treat the switch above as exhaustive.
++  return absl::InvalidArgumentError(
++      "ObjectWorldReservation proto has an unknown 'object_type'.");
+ }
+ 
+ intrinsic_proto::skills::ObjectWorldReservation
+diff --git a/intrinsic/world/objects/footprint_object_utils.cc b/intrinsic/world/objects/footprint_object_utils.cc
+index 6a58a3de..5d251188 100644
+--- a/intrinsic/world/objects/footprint_object_utils.cc
++++ b/intrinsic/world/objects/footprint_object_utils.cc
+@@ -95,6 +95,9 @@ absl::StatusOr<WorldHashSet<EntityId>> GetEntityIds(
+           "ObjectWorldReservation has no 'object_type' set. Received {",
+           google::protobuf::ShortFormat(object_reservation), "}."));
+   }
++  // GCC does not treat the switch above as exhaustive.
++  return absl::InvalidArgumentError(
++      "ObjectWorldReservation has an unknown 'object_type'.");
+ }
+ 
+ // Reserve the parents in read mode.
+diff --git a/intrinsic/world/objects/object_world_proto_utils.cc b/intrinsic/world/objects/object_world_proto_utils.cc
+index ca6010e0..8818ae2a 100644
+--- a/intrinsic/world/objects/object_world_proto_utils.cc
++++ b/intrinsic/world/objects/object_world_proto_utils.cc
+@@ -161,6 +161,8 @@ absl::StatusOr<TransformNode*> GetTransformNodeByNameReference(
+       return absl::InvalidArgumentError(
+           "TransformNodeReference in the request must be set.");
+   }
++  // GCC does not treat the switch above as exhaustive.
++  return absl::InvalidArgumentError("Unknown TransformNodeReference case.");
+ }
+ 
+ absl::StatusOr<const TransformNode*> GetTransformNodeByNameReference(
+@@ -225,6 +227,8 @@ absl::StatusOr<AttachmentEntityId> GetEntityIdByReference(
+       return absl::InvalidArgumentError(
+           "The EntityReference in the request must be set.");
+   }
++  // GCC does not treat the switch above as exhaustive.
++  return absl::InvalidArgumentError("Unknown EntityReference case.");
+ }
+ 
+ namespace {
+diff --git a/intrinsic/world/service/objects/object_world_updates_utils.cc b/intrinsic/world/service/objects/object_world_updates_utils.cc
+index c051b030..84334b4e 100644
+--- a/intrinsic/world/service/objects/object_world_updates_utils.cc
++++ b/intrinsic/world/service/objects/object_world_updates_utils.cc
+@@ -368,6 +368,8 @@ bool AnyWorldIdsSet(const ObjectWorldUpdates& world_updates) {
+       case ObjectWorldUpdate::UPDATE_NOT_SET:
+         return false;
+     }
++    // GCC does not treat the switch above as exhaustive.
++    return false;
+   });
+ }
+ 
+@@ -1220,6 +1222,8 @@ absl::Status HandleObjectWorldUpdate(ObjectWorld& world,
+           "UpdateWorldResourcesRequest may not contain an empty/unset update "
+           "request.");
+   }
++  // GCC does not treat the switch above as exhaustive.
++  return absl::InvalidArgumentError("Unknown ObjectWorldUpdate case.");
+ }
+ 
+ absl::Status HandleObjectWorldUpdates(ObjectWorld& world,
+diff --git a/intrinsic_apis/intrinsic/icon/hardware_modules/loopback/loopback_config.proto b/intrinsic_apis/intrinsic/icon/hardware_modules/loopback/loopback_config.proto
+index 28ad3a6a..e3cae82b 100644
+--- a/intrinsic_apis/intrinsic/icon/hardware_modules/loopback/loopback_config.proto
++++ b/intrinsic_apis/intrinsic/icon/hardware_modules/loopback/loopback_config.proto
+@@ -34,6 +34,14 @@ message LoopbackConfig {
+   // an arm part drives this module.
+   optional bool allow_unused_joint_position_command = 5;
+ 
++  // Names of simulated digital inputs and outputs. When either list is set, the
++  // module advertises `digital_input_status`, `digital_output_command` and
++  // `digital_output_status`. Output status follows the command, and input `i`
++  // mirrors output `i`, like a loopback cable (inputs without a matching output
++  // stay false).
++  repeated string digital_input_names = 6;
++  repeated string digital_output_names = 7;
++
+   reserved 3;
+   reserved "cycle_duration";
+ }
+diff --git a/intrinsic_control/intrinsic/icon/control/services/BUILD b/intrinsic_control/intrinsic/icon/control/services/BUILD
+index 42c1c80f..a7d195c9 100644
+--- a/intrinsic_control/intrinsic/icon/control/services/BUILD
++++ b/intrinsic_control/intrinsic/icon/control/services/BUILD
+@@ -12,7 +12,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+-load("//bazel:cc_macros.bzl", "cc_library", "cc_test")
++load("//bazel:cc_macros.bzl", "cc_binary", "cc_library", "cc_test")
+ 
+ package(
+     default_visibility = [
+@@ -336,3 +336,29 @@ cc_test(
+         "@com_google_googletest//:gtest_main",
+     ],
+ )
++
++cc_binary(
++    name = "qnx_world_server",
++    testonly = True,
++    srcs = ["qnx_world_server.cc"],
++    data = ["//intrinsic_control/intrinsic/models/robot_definitions/ur:ur5e_scene_object"],
++    deps = [
++        "//intrinsic/world",
++        "//intrinsic/world/objects:object_world",
++        "//intrinsic/world/service/test:world_service_fake",
++        "//intrinsic_sdk/intrinsic/geometry/storage:gzf_storage",
++        "//intrinsic_sdk/intrinsic/math:pose3",
++        "//intrinsic_sdk/intrinsic/scene/util:scene_object_gzf",
++        "//intrinsic_sdk/intrinsic/util/path_resolver",
++        "//intrinsic_sdk/intrinsic/world/gzfile",
++        "//intrinsic_sdk/intrinsic/world/hashing",
++        "//intrinsic_sdk/intrinsic/world/objects:object_world_ids",
++        "@abseil-cpp//absl/flags:flag",
++        "@abseil-cpp//absl/flags:parse",
++        "@abseil-cpp//absl/log",
++        "@abseil-cpp//absl/log:check",
++        "@abseil-cpp//absl/log:globals",
++        "@abseil-cpp//absl/log:initialize",
++        "@com_github_grpc_grpc//:grpc++",
++    ],
++)
+diff --git a/intrinsic_control/intrinsic/icon/control/services/qnx_world_server.cc b/intrinsic_control/intrinsic/icon/control/services/qnx_world_server.cc
+new file mode 100644
+index 00000000..b73b91ac
+--- /dev/null
++++ b/intrinsic_control/intrinsic/icon/control/services/qnx_world_server.cc
+@@ -0,0 +1,99 @@
++// Serves a single scene object (a robot) as the world "world" over the
++// ObjectWorldService gRPC interface, so a standalone ICON server can obtain
++// kinematics and limits without an Intrinsic runtime. Development use only: it
++// relies on the upstream in-memory world service and has no authentication.
++#include <chrono>
++#include <csignal>
++#include <cstdlib>
++#include <memory>
++#include <string>
++#include <utility>
++
++#include "absl/flags/flag.h"
++#include "absl/flags/parse.h"
++#include "absl/log/check.h"
++#include "absl/log/initialize.h"
++#include "absl/log/globals.h"
++#include "absl/log/log.h"
++#include "grpcpp/security/server_credentials.h"
++#include "grpcpp/server.h"
++#include "grpcpp/server_builder.h"
++#include "intrinsic/geometry/storage/gzf_storage.h"
++#include "intrinsic/math/pose3.h"
++#include "intrinsic/scene/util/scene_object_gzf.h"
++#include "intrinsic/util/path_resolver/path_resolver.h"
++#include "intrinsic/world/gzfile/gzfile.h"
++#include "intrinsic/world/hashing/hashing.h"
++#include "intrinsic/world/objects/object_world.h"
++#include "intrinsic/world/objects/object_world_ids.h"
++#include "intrinsic/world/objects/world_object_internal.h"
++#include "intrinsic/world/service/test/world_service_fake.h"
++#include "intrinsic/world/world.h"
++
++ABSL_FLAG(std::string, scene_object_gzf,
++          "intrinsic_control/intrinsic/models/robot_definitions/ur/"
++          "ur5e_scene_object.gzf",
++          "Scene object to serve (runfiles-relative or absolute path).");
++ABSL_FLAG(std::string, object_name, "ur_module",
++          "World name of the object; must equal the ICON part's hardware "
++          "resource name.");
++ABSL_FLAG(std::string, listen_address, "127.0.0.1:17081",
++          "Address to listen on. The server is unauthenticated.");
++
++int main(int argc, char** argv) {
++  // Block the signals before any thread exists, then wait for them below.
++  sigset_t signals;
++  sigemptyset(&signals);
++  sigaddset(&signals, SIGINT);
++  sigaddset(&signals, SIGTERM);
++  pthread_sigmask(SIG_BLOCK, &signals, nullptr);
++
++  absl::ParseCommandLine(argc, argv);
++  absl::SetStderrThreshold(absl::LogSeverityAtLeast::kInfo);
++  absl::InitializeLog();
++
++  const std::string path = intrinsic::PathResolver::ResolveRunfilesPath(
++      absl::GetFlag(FLAGS_scene_object_gzf));
++  auto gzf = intrinsic::GZFile::Open(path);
++  QCHECK_OK(gzf.status()) << "opening " << path;
++  auto scene_object = intrinsic::scene_object::GetSceneObjectFromGzf(**gzf);
++  QCHECK_OK(scene_object.status());
++  auto geometry = intrinsic::GetGzfGeometryLibrary(**gzf);
++
++  intrinsic::World world = intrinsic::World::CreateEmptyWorld();
++  {
++    auto object_world = intrinsic::object_world::ObjectWorld::CreateView(world);
++    QCHECK_OK(object_world.status());
++    auto root = (*object_world)->GetObject(intrinsic::RootObjectId());
++    QCHECK_OK(root.status());
++    auto child = (*root)->CreateChildObject(
++        intrinsic::WorldObjectName(absl::GetFlag(FLAGS_object_name)),
++        intrinsic::WorldObjectNameType::kNameIsGlobalAlias,
++        intrinsic::Pose3d::Identity(), geometry.get(), *scene_object);
++    QCHECK_OK(child.status());
++  }
++  intrinsic::WorldHashMap<std::string, intrinsic::World> worlds;
++  worlds.emplace("world", std::move(world));
++  auto service = intrinsic::FakeWorldService::Create(std::move(worlds));
++  QCHECK_OK(service.status());
++
++  grpc::ServerBuilder builder;
++  int port = 0;
++  builder.AddListeningPort(absl::GetFlag(FLAGS_listen_address),
++                           grpc::InsecureServerCredentials(), &port);
++  builder.SetMaxReceiveMessageSize(-1);
++  builder.SetMaxSendMessageSize(-1);
++  builder.RegisterService(&(*service)->GetObjectWorldService());
++  std::unique_ptr<grpc::Server> server = builder.BuildAndStart();
++  QCHECK(server != nullptr && port != 0) << "cannot listen";
++  LOG(INFO) << "World server ready: object '"
++            << absl::GetFlag(FLAGS_object_name) << "' on "
++            << absl::GetFlag(FLAGS_listen_address);
++
++  int signal = 0;
++  sigwait(&signals, &signal);
++  LOG(INFO) << "Shutting down on signal " << signal;
++  // Bounded, so an RPC in flight cannot make Ctrl+C hang.
++  server->Shutdown(std::chrono::system_clock::now() + std::chrono::seconds(2));
++  return EXIT_SUCCESS;
++}
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/BUILD b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/BUILD
+index 87f04e68..d0985c97 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/BUILD
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/BUILD
+@@ -36,6 +36,7 @@ cc_test(
+         "//intrinsic_control/intrinsic/icon/hal:hardware_module_init_context",
+         "//intrinsic_control/intrinsic/icon/hal:icon_state_register",
+         "//intrinsic_control/intrinsic/icon/hal/interfaces:icon_state_fbs_cc",
++        "//intrinsic_control/intrinsic/icon/hal/interfaces:io_controller_fbs_cc",
+         "//intrinsic_control/intrinsic/icon/hal/interfaces:joint_command_fbs_cc",
+         "//intrinsic_control/intrinsic/icon/hal/interfaces:joint_state_fbs_cc",
+         "//intrinsic_control/intrinsic/icon/hal:module_config",
+@@ -112,6 +113,8 @@ cc_library(
+         "//intrinsic_control/intrinsic/icon/hal:hardware_module_interface",
+         "//intrinsic_control/intrinsic/icon/hal:hardware_module_registry",
+         "//intrinsic_control/intrinsic/icon/hal:module_config",
++        "//intrinsic_control/intrinsic/icon/hal/interfaces:io_controller_fbs_cc",
++        "//intrinsic_control/intrinsic/icon/hal/interfaces:io_controller_fbs_utils",
+         "//intrinsic_control/intrinsic/icon/hal/interfaces:joint_command_fbs_cc",
+         "//intrinsic_control/intrinsic/icon/hal/interfaces:joint_command_fbs_utils",
+         "//intrinsic_control/intrinsic/icon/hal/interfaces:joint_limits_fbs_cc",
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.cc b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.cc
+index caf5fd3d..cb5b3838 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.cc
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.cc
+@@ -14,6 +14,8 @@
+ 
+ #include "intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.h"
+ 
++#include <vector>
++#include <string>
+ #include <memory>
+ #include <optional>
+ 
+@@ -29,6 +31,7 @@
+ #include "intrinsic/icon/hal/hardware_interface_traits.h"
+ #include "intrinsic/icon/hal/hardware_module_init_context.h"
+ #include "intrinsic/icon/hal/hardware_module_registry.h"
++#include "intrinsic/icon/hal/interfaces/io_controller.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/joint_command.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/joint_command_utils.h"
+ #include "intrinsic/icon/hal/interfaces/joint_limits.fbs.h"
+@@ -170,6 +173,30 @@ absl::Status LoopbackHardwareModule::Init(
+           /*enable_button_status=*/ButtonStatus::UNKNOWN,
+           /*requested_behavior=*/RequestedBehavior::UNKNOWN));
+ 
++  if (loopback_config.digital_input_names_size() > 0 ||
++      loopback_config.digital_output_names_size() > 0) {
++    const std::vector<std::string> inputs(
++        loopback_config.digital_input_names().begin(),
++        loopback_config.digital_input_names().end());
++    const std::vector<std::string> outputs(
++        loopback_config.digital_output_names().begin(),
++        loopback_config.digital_output_names().end());
++    DigitalIo io;
++    INTR_ASSIGN_OR_RETURN(
++        io.input_status,
++        interface_registry.AdvertiseMutableInterface<intrinsic_fbs::DIOStatus>(
++            "digital_input_status", inputs));
++    INTR_ASSIGN_OR_RETURN(
++        io.output_command,
++        interface_registry.AdvertiseInterface<intrinsic_fbs::DIOCommand>(
++            "digital_output_command", outputs));
++    INTR_ASSIGN_OR_RETURN(
++        io.output_status,
++        interface_registry.AdvertiseMutableInterface<intrinsic_fbs::DIOStatus>(
++            "digital_output_status", outputs));
++    digital_io_ = std::move(io);
++  }
++
+   module_state_ = ModuleState::kInactive;
+ 
+   realtime_clock_ = config.GetRealtimeClock();
+@@ -289,7 +316,20 @@ RealtimeStatus LoopbackHardwareModule::ApplyCommand() {
+ }
+ 
+ RealtimeStatus LoopbackHardwareModule::ReadStatus() {
+-  // NO-OP, Status is updated already through `ApplyCommand`.
++  // Joint states are updated already through `ApplyCommand`.
++  if (digital_io_.has_value()) {
++    const auto* commands = digital_io_->output_command->signals();
++    auto* output_signals = digital_io_->output_status->mutable_signals();
++    auto* input_signals = digital_io_->input_status->mutable_signals();
++    for (flatbuffers::uoffset_t i = 0;
++         i < commands->size() && i < output_signals->size(); ++i) {
++      const bool value = commands->Get(i)->value();
++      output_signals->GetMutableObject(i)->mutate_value(value);
++      if (i < input_signals->size()) {
++        input_signals->GetMutableObject(i)->mutate_value(value);
++      }
++    }
++  }
+   return OkStatus();
+ }
+ 
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.h b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.h
+index bb5a8298..f3b5fbbc 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.h
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.h
+@@ -34,6 +34,7 @@
+ #include "intrinsic/icon/hal/interfaces/joint_command.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/joint_limits.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/joint_state.fbs.h"
++#include "intrinsic/icon/hal/interfaces/io_controller.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/payload_command.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/payload_state.fbs.h"
+ #include "intrinsic/icon/utils/realtime_status.h"
+@@ -113,6 +114,16 @@ class LoopbackHardwareModule final
+   intrinsic::icon::MutableHardwareInterfaceHandle<
+       intrinsic_fbs::SafetyStatusMessage>
+       safety_status_;
++  // Simulated digital I/O; only advertised if names are configured.
++  struct DigitalIo {
++    intrinsic::icon::MutableHardwareInterfaceHandle<intrinsic_fbs::DIOStatus>
++        input_status;
++    intrinsic::icon::HardwareInterfaceHandle<intrinsic_fbs::DIOCommand>
++        output_command;
++    intrinsic::icon::MutableHardwareInterfaceHandle<intrinsic_fbs::DIOStatus>
++        output_status;
++  };
++  std::optional<DigitalIo> digital_io_;
+ 
+   std::atomic<ModuleState> module_state_;
+   static_assert(decltype(module_state_)::is_always_lock_free);
+diff --git a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc
+index 1d5906f3..9d27b7e3 100644
+--- a/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc
++++ b/intrinsic_control/intrinsic/icon/hardware_modules/loopback/loopback_joint_command_state_integration_test.cc
+@@ -12,6 +12,7 @@
+ #include "intrinsic/icon/hal/hardware_module_init_context.h"
+ #include "intrinsic/icon/hal/icon_state_register.h"
+ #include "intrinsic/icon/hal/interfaces/icon_state.fbs.h"
++#include "intrinsic/icon/hal/interfaces/io_controller.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/joint_command.fbs.h"
+ #include "intrinsic/icon/hal/interfaces/joint_state.fbs.h"
+ #include "intrinsic/icon/hardware_modules/loopback/loopback_hardware_module.h"
+@@ -144,5 +145,141 @@ TEST(LoopbackJointCommandStateIntegrationTest, ReflectsRepeatedCommands) {
+   ASSERT_TRUE(module.Shutdown().ok());
+ }
+ 
++TEST(LoopbackDigitalIoTest, InputsAndOutputStatusMirrorCommands) {
++  intrinsic_proto::icon::HardwareModuleConfig config_proto;
++  config_proto.set_name("loopback_digital_io_test");
++  config_proto.set_control_period_ns(10'000'000);
++  intrinsic_proto::icon::LoopbackConfig loopback_config;
++  loopback_config.set_num_dof(1);
++  loopback_config.add_digital_output_names("gripper_close");
++  loopback_config.add_digital_output_names("vise_close");
++  loopback_config.add_digital_input_names("gripper_closed");
++  loopback_config.add_digital_input_names("vise_closed");
++  loopback_config.add_digital_input_names("unwired");
++  config_proto.mutable_module_config()->PackFrom(loopback_config);
++
++  ModuleConfig module_config(config_proto, UniqueMemoryNamespace(), nullptr);
++  auto manager_or = SharedMemoryManager::Create(
++      module_config.GetSharedMemoryNamespace(), UniqueHardwareModuleName());
++  ASSERT_TRUE(manager_or.ok()) << manager_or.status();
++  auto manager = std::move(manager_or).value();
++  HardwareInterfaceRegistry registry(*manager);
++  // The module runtime advertises this before Init; strict interfaces need it.
++  ASSERT_TRUE(registry
++                  .AdvertiseMutableInterface<intrinsic_fbs::IconState>(
++                      intrinsic::icon::kIconStateInterfaceName)
++                  .ok());
++  grpc::ServerBuilder server_builder;
++  HardwareModuleInitContext context(registry, server_builder, module_config);
++  loopback_module::LoopbackHardwareModule module;
++  const absl::Status init_status = module.Init(context);
++  ASSERT_TRUE(init_status.ok()) << init_status;
++
++  auto command = registry.GetMutableInterfaceHandle<intrinsic_fbs::DIOCommand>(
++      "digital_output_command");
++  ASSERT_TRUE(command.ok()) << command.status();
++  auto outputs = registry.GetMutableInterfaceHandle<intrinsic_fbs::DIOStatus>(
++      "digital_output_status");
++  ASSERT_TRUE(outputs.ok()) << outputs.status();
++  auto inputs = registry.GetMutableInterfaceHandle<intrinsic_fbs::DIOStatus>(
++      "digital_input_status");
++  ASSERT_TRUE(inputs.ok()) << inputs.status();
++
++  for (const bool value : {true, false}) {
++    (*command)->mutable_signals()->GetMutableObject(1)->mutate_value(value);
++    ASSERT_TRUE(module.ReadStatus().ok());
++    EXPECT_FALSE((*outputs)->signals()->Get(0)->value());
++    EXPECT_EQ((*outputs)->signals()->Get(1)->value(), value);
++    EXPECT_FALSE((*inputs)->signals()->Get(0)->value());
++    EXPECT_EQ((*inputs)->signals()->Get(1)->value(), value);
++    EXPECT_FALSE((*inputs)->signals()->Get(2)->value());
++  }
++  ASSERT_TRUE(module.Shutdown().ok());
++}
++
++TEST(LoopbackDigitalIoTest, MoreOutputsThanInputsKeepsSignalsIndependent) {
++  intrinsic_proto::icon::HardwareModuleConfig config_proto;
++  config_proto.set_name("loopback_digital_io_bounds_test");
++  config_proto.set_control_period_ns(10'000'000);
++  intrinsic_proto::icon::LoopbackConfig loopback_config;
++  loopback_config.set_num_dof(1);
++  loopback_config.add_digital_output_names("a");
++  loopback_config.add_digital_output_names("b");
++  loopback_config.add_digital_input_names("a_confirmed");
++  config_proto.mutable_module_config()->PackFrom(loopback_config);
++
++  ModuleConfig module_config(config_proto, UniqueMemoryNamespace(), nullptr);
++  auto manager_or = SharedMemoryManager::Create(
++      module_config.GetSharedMemoryNamespace(), UniqueHardwareModuleName());
++  ASSERT_TRUE(manager_or.ok()) << manager_or.status();
++  auto manager = std::move(manager_or).value();
++  HardwareInterfaceRegistry registry(*manager);
++  ASSERT_TRUE(registry
++                  .AdvertiseMutableInterface<intrinsic_fbs::IconState>(
++                      intrinsic::icon::kIconStateInterfaceName)
++                  .ok());
++  grpc::ServerBuilder server_builder;
++  HardwareModuleInitContext context(registry, server_builder, module_config);
++  loopback_module::LoopbackHardwareModule module;
++  const absl::Status init_status = module.Init(context);
++  ASSERT_TRUE(init_status.ok()) << init_status;
++
++  auto command = registry.GetMutableInterfaceHandle<intrinsic_fbs::DIOCommand>(
++      "digital_output_command");
++  ASSERT_TRUE(command.ok()) << command.status();
++  auto outputs = registry.GetMutableInterfaceHandle<intrinsic_fbs::DIOStatus>(
++      "digital_output_status");
++  ASSERT_TRUE(outputs.ok()) << outputs.status();
++  auto inputs = registry.GetMutableInterfaceHandle<intrinsic_fbs::DIOStatus>(
++      "digital_input_status");
++  ASSERT_TRUE(inputs.ok()) << inputs.status();
++  ASSERT_EQ((*inputs)->signals()->size(), 1u);
++
++  (*command)->mutable_signals()->GetMutableObject(1)->mutate_value(true);
++  for (const bool first : {true, false}) {
++    (*command)->mutable_signals()->GetMutableObject(0)->mutate_value(first);
++    ASSERT_TRUE(module.ReadStatus().ok());
++    EXPECT_EQ((*outputs)->signals()->Get(0)->value(), first);
++    EXPECT_TRUE((*outputs)->signals()->Get(1)->value());
++    EXPECT_EQ((*inputs)->signals()->Get(0)->value(), first);
++  }
++  ASSERT_TRUE(module.Shutdown().ok());
++}
++
++TEST(LoopbackDigitalIoTest, NoInterfacesWithoutConfiguredNames) {
++  intrinsic_proto::icon::HardwareModuleConfig config_proto;
++  config_proto.set_name("loopback_no_digital_io_test");
++  config_proto.set_control_period_ns(10'000'000);
++  intrinsic_proto::icon::LoopbackConfig loopback_config;
++  loopback_config.set_num_dof(1);
++  config_proto.mutable_module_config()->PackFrom(loopback_config);
++
++  ModuleConfig module_config(config_proto, UniqueMemoryNamespace(), nullptr);
++  auto manager_or = SharedMemoryManager::Create(
++      module_config.GetSharedMemoryNamespace(), UniqueHardwareModuleName());
++  ASSERT_TRUE(manager_or.ok()) << manager_or.status();
++  auto manager = std::move(manager_or).value();
++  HardwareInterfaceRegistry registry(*manager);
++  ASSERT_TRUE(registry
++                  .AdvertiseMutableInterface<intrinsic_fbs::IconState>(
++                      intrinsic::icon::kIconStateInterfaceName)
++                  .ok());
++  grpc::ServerBuilder server_builder;
++  HardwareModuleInitContext context(registry, server_builder, module_config);
++  loopback_module::LoopbackHardwareModule module;
++  const absl::Status init_status = module.Init(context);
++  ASSERT_TRUE(init_status.ok()) << init_status;
++
++  EXPECT_FALSE(registry
++                   .GetMutableInterfaceHandle<intrinsic_fbs::DIOCommand>(
++                       "digital_output_command")
++                   .ok());
++  EXPECT_FALSE(registry
++                   .GetMutableInterfaceHandle<intrinsic_fbs::DIOStatus>(
++                       "digital_input_status")
++                   .ok());
++  ASSERT_TRUE(module.Shutdown().ok());
++}
++
+ }  // namespace
+ }  // namespace loopback_module
+diff --git a/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.cc b/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.cc
+index 38bf90b7..fcca3615 100644
+--- a/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.cc
++++ b/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.cc
+@@ -13,10 +13,7 @@
+ // limitations under the License.
+ 
+ #include "intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.h"
+-#ifdef __QNX__
+-#include "intrinsic/icon/interprocess/binary_futex.h"
+ #include "intrinsic/util/thread/lockstep.h"
+-#endif
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+@@ -121,7 +118,6 @@ SharedMemoryManager::Create(absl::string_view shared_memory_namespace,
+       /*shared_memory_namespace=*/shared_memory_namespace));
+ }
+ 
+-#ifdef __QNX__
+ void SharedMemoryManager::RemoveSegmentAfterInitializationFailure(
+     absl::string_view name) {
+   const std::string key(name);
+@@ -134,7 +130,6 @@ void SharedMemoryManager::RemoveSegmentAfterInitializationFailure(
+   memory_segments_.erase(it);
+   segment_name_to_file_descriptor_map_.erase(key);
+ }
+-#endif
+ 
+ absl::Status SharedMemoryManager::AddLockstep(absl::string_view name,
+                                                bool must_be_used) {
+@@ -187,6 +182,7 @@ SharedMemoryManager::~SharedMemoryManager() {
+ 
+     // Close wakes waiters. Destroy process-shared objects only after all
+     // mappings detach; otherwise retain the mapping safely.
++// Linux keeps upstream behaviour: nothing is closed or cancelled here.
+ #ifdef __QNX__
+     if (segment.second.is_binary_futex) {
+       reinterpret_cast<BinaryFutex*>(segment.second.data + sizeof(SegmentHeader))
+diff --git a/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.h b/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.h
+index 76314958..57a8307b 100644
+--- a/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.h
++++ b/intrinsic_control/intrinsic/icon/interprocess/shared_memory_manager/shared_memory_manager.h
+@@ -85,8 +85,8 @@ class SharedMemoryManager final {
+     int fd = -1;
+ #ifdef __QNX__
+     bool is_binary_futex = false;
+-    bool is_lockstep = false;
+ #endif
++    bool is_lockstep = false;
+   };
+ 
+   // Creates a new `SharedMemoryManager`.
+@@ -326,9 +326,7 @@ class SharedMemoryManager final {
+   // POSIX calls fail.
+   absl::Status InitSegment(absl::string_view name, bool must_be_used,
+                            size_t payload_size, const std::string& type_id);
+-#ifdef __QNX__
+   void RemoveSegmentAfterInitializationFailure(absl::string_view name);
+-#endif
+ 
+   // Returns a pointer to the start of the memory segment.
+   // The SegmentHeader of this segment lives at the address this pointer
+diff --git a/intrinsic_control/intrinsic/icon/server/icon_main.cc b/intrinsic_control/intrinsic/icon/server/icon_main.cc
+index a29296b1..751788f5 100644
+--- a/intrinsic_control/intrinsic/icon/server/icon_main.cc
++++ b/intrinsic_control/intrinsic/icon/server/icon_main.cc
+@@ -13,6 +13,10 @@
+ // limitations under the License.
+ 
+ #include <unistd.h>
++#if defined(__QNXNTO__)
++#include <pthread.h>
++#include <stdio.h>
++#endif
+ 
+ #include <csignal>
+ #include <cstdint>
+@@ -365,7 +369,24 @@ absl::Status Main(const MainLoopConfiguration& configuration) {
+ }  // namespace intrinsic::icon
+ 
+ int main(int argc, char** argv) {
++#if defined(__QNXNTO__)
++  // QNX threads get a 256 KiB stack by default (Linux: 8 MiB). The realtime
++  // loop keeps ADIO part status objects of several hundred KiB on its stack, so
++  // raise the default for every thread created from here on.
++  constexpr size_t kMinThreadStackBytes = 4 * 1024 * 1024;
++  if (pthread_attr_getdefaultstacksize() < kMinThreadStackBytes) {
++    if (int err = pthread_attr_setdefaultstacksize(kMinThreadStackBytes);
++        err != 0) {
++      fprintf(stderr, "Could not raise the default thread stack size: %d\n",
++              err);
++    }
++  }
++#endif
+   InitIntrinsic(UsageString(), argc, argv);
++#if defined(__QNXNTO__)
++  LOG(INFO) << "Default thread stack size: "
++            << pthread_attr_getdefaultstacksize() << " bytes.";
++#endif
+ 
+   // Connect to the DataLogger if the endpoint is configured. Do not
+   // fail if the logger is unavailable.
+diff --git a/intrinsic_control/intrinsic/models/robot_definitions/ur/BUILD b/intrinsic_control/intrinsic/models/robot_definitions/ur/BUILD
+index 56551f10..5534d120 100644
+--- a/intrinsic_control/intrinsic/models/robot_definitions/ur/BUILD
++++ b/intrinsic_control/intrinsic/models/robot_definitions/ur/BUILD
+@@ -89,6 +89,7 @@ sdf_scene_object(
+         "ur5e/ur5e_limits.updates.pbtxt",
+     ],
+     visibility = [
++        "//intrinsic_control/intrinsic/icon/control/services:__pkg__",
+         "//intrinsic_control:__pkg__",
+         "//intrinsic_control/intrinsic/icon/hardware_modules:__subpackages__",
+         "//intrinsic_control/intrinsic/icon/server:__pkg__",
+diff --git a/intrinsic_sdk/intrinsic/scene/util/scene_object_gzf.cc b/intrinsic_sdk/intrinsic/scene/util/scene_object_gzf.cc
+index 498254ed..9b30c9b9 100644
+--- a/intrinsic_sdk/intrinsic/scene/util/scene_object_gzf.cc
++++ b/intrinsic_sdk/intrinsic/scene/util/scene_object_gzf.cc
+@@ -35,7 +35,9 @@ namespace scene_object {
+ namespace {
+ 
+ // The chunk id for the top-level SceneObject proto.
+-constexpr ChunkId::ValueType kSceneObjectProtoChunkId = 'SOBJ';
++// Spelled out because GCC rejects the multi-character literal 'SOBJ'.
++constexpr ChunkId::ValueType kSceneObjectProtoChunkId =
++    ('S' << 24) | ('O' << 16) | ('B' << 8) | 'J';
+ 
+ // Version 0 == The data is a SceneObject proto in binary format.
+ constexpr uint32_t kSceneObjectProtoChunkVersionNumber = 0;
+diff --git a/intrinsic_sdk/intrinsic/util/thread/BUILD b/intrinsic_sdk/intrinsic/util/thread/BUILD
+index 98076c23..06537683 100644
+--- a/intrinsic_sdk/intrinsic/util/thread/BUILD
++++ b/intrinsic_sdk/intrinsic/util/thread/BUILD
+@@ -123,6 +123,7 @@ cc_library(
+         "//intrinsic_control/intrinsic/icon/utils:log",
+         "//intrinsic_control/intrinsic/icon/utils:realtime_status",
+         "//intrinsic_control/intrinsic/icon/utils:realtime_status_macro",
++        "@abseil-cpp//absl/status",
+         "@abseil-cpp//absl/time",
+     ],
+ )
+diff --git a/intrinsic_sdk/intrinsic/util/thread/lockstep.cc b/intrinsic_sdk/intrinsic/util/thread/lockstep.cc
+index cba34a16..45ac0434 100644
+--- a/intrinsic_sdk/intrinsic/util/thread/lockstep.cc
++++ b/intrinsic_sdk/intrinsic/util/thread/lockstep.cc
+@@ -14,10 +14,8 @@
+ 
+ #include "intrinsic/util/thread/lockstep.h"
+ 
+-#include <utility>
+-#ifdef __QNX__
+ #include <new>
+-#endif
++#include <utility>
+ 
+ #include "absl/time/clock.h"
+ #include "absl/time/time.h"
+diff --git a/intrinsic_sdk/intrinsic/util/thread/lockstep.h b/intrinsic_sdk/intrinsic/util/thread/lockstep.h
+index d7a2a645..838f4767 100644
+--- a/intrinsic_sdk/intrinsic/util/thread/lockstep.h
++++ b/intrinsic_sdk/intrinsic/util/thread/lockstep.h
+@@ -16,9 +16,7 @@
+ #define INTRINSIC_UTIL_THREAD_LOCKSTEP_H_
+ 
+ #include <atomic>
+-#ifdef __QNX__
+ #include "absl/status/status.h"
+-#endif
+ 
+ #include "absl/time/time.h"
+ #include "intrinsic/icon/interprocess/binary_futex.h"
+diff --git a/intrinsic_sdk/third_party/zenoh_c/BUILD.bazel b/intrinsic_sdk/third_party/zenoh_c/BUILD.bazel
+index 955b2dd7..492eb6f9 100644
+--- a/intrinsic_sdk/third_party/zenoh_c/BUILD.bazel
++++ b/intrinsic_sdk/third_party/zenoh_c/BUILD.bazel
+@@ -1,3 +1,4 @@
+ exports_files([
++    "socket2_qnx.patch",
+     "zenoh_shm_path.patch",
+ ])
+diff --git a/intrinsic_sdk/third_party/zenoh_c/zenoh_shm_path.patch b/intrinsic_sdk/third_party/zenoh_c/zenoh_shm_path.patch
+index f663e818..f79cc2ff 100644
+--- a/intrinsic_sdk/third_party/zenoh_c/zenoh_shm_path.patch
++++ b/intrinsic_sdk/third_party/zenoh_c/zenoh_shm_path.patch
+@@ -4,16 +4,13 @@ diff --git a/BUILD.bazel b/BUILD.bazel
+ @@ -20,6 +20,8 @@
+  load("//:features.bzl", "zenoh_c_crate_features")
+  load("//cbindgen:cbindgen.bzl", "rust_cbindgen_library")
+- 
++
+ +exports_files(["zenoh_shm_path.patch"])
+ +
+  # Transform the opaque types from a .txt to a .rs file.
+- 
++
+  rust_binary(
+-diff --git a/MODULE.bazel b/MODULE.bazel
+---- a/MODULE.bazel
+-+++ b/MODULE.bazel
+-@@ -84,7 +84,12 @@
++@@ -84,7 +86,12 @@
+          "shared-memory",
+      ],
+  )
+@@ -23,63 +20,63 @@ diff --git a/MODULE.bazel b/MODULE.bazel
+ +    patches = ["//:zenoh_shm_path.patch"],
+ +)
+  use_repo(crate, "crates_zenoh_c")
+- 
++
+  # Register cbindgen toolchain (for generating C headers from Rust code)
+- 
+-diff --git a/zenoh_shm_path.patch b/zenoh_shm_path.patch
+-new file mode 100644
+---- /dev/null
+-+++ b/zenoh_shm_path.patch
+-@@ -0,0 +1,52 @@
+-+diff --git a/commons/zenoh-shm/src/posix_shm/cleanup.rs b/commons/zenoh-shm/src/posix_shm/cleanup.rs
+-+--- a/commons/zenoh-shm/src/posix_shm/cleanup.rs
+-++++ b/commons/zenoh-shm/src/posix_shm/cleanup.rs
+-+@@ -38,7 +38,7 @@
+-+         #[cfg(shm_external_lockfile)]
+-+         let shm_files = fs::read_dir(std::env::temp_dir())?;
+-+         #[cfg(not(shm_external_lockfile))]
+-+-        let shm_files = fs::read_dir("/dev/shm")?;
+-++        let shm_files = fs::read_dir(shm::platform::shm_dir())?;
+-+ 
+-+         for segment_file in shm_files.filter_map(Result::ok).filter(|f| {
+-+             if let Some(ext) = f.path().extension() {
+-+diff --git a/commons/zenoh-shm/src/shm/unix.rs b/commons/zenoh-shm/src/shm/unix.rs
+-+--- a/commons/zenoh-shm/src/shm/unix.rs
+-++++ b/commons/zenoh-shm/src/shm/unix.rs
+-+@@ -27,14 +27,35 @@
+-+ use nix::{
+-+     fcntl::OFlag,
+-+     sys::{
+-+-        mman::{mlock, mmap, munmap, shm_open, shm_unlink, MapFlags, ProtFlags},
+-++        mman::{mlock, mmap, munmap, MapFlags, ProtFlags},
+-+         stat::{fstat, Mode},
+-+     },
+-+     unistd::ftruncate,
+-+ };
+-+ 
+-+ use super::{SegmentCreateError, SegmentID, SegmentOpenError, ShmCreateResult, ShmOpenResult};
+-+ 
+-++pub(crate) fn shm_dir() -> &'static std::path::Path {
+-++    static SHM_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+-++    SHM_DIR.get_or_init(|| {
+-++        std::env::var_os("ZENOH_SHM_PATH")
+-++            .filter(|p| !p.is_empty())
+-++            .unwrap_or_else(|| "/dev/shm".into())
+-++            .into()
+-++    })
+-++}
+-++
+-++fn shm_open(name: &str, flags: OFlag, mode: Mode) -> nix::Result<OwnedFd> {
+-++    let flags = flags | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
+-++    let path = shm_dir().join(name.trim_start_matches('/'));
+-++    let fd = nix::fcntl::open(&path, flags, mode)?;
+-++    Ok(unsafe { std::os::fd::FromRawFd::from_raw_fd(fd) })
+-++}
+-++
+-++fn shm_unlink(name: &str) -> std::io::Result<()> {
+-++    std::fs::remove_file(shm_dir().join(name.trim_start_matches('/')))
+-++}
+-++
+-+ pub struct SegmentImpl<ID: SegmentID> {
+-+     lock_fd: OwnedFd,
+-+     len: NonZeroUsize,
++
++ diff --git a/zenoh_shm_path.patch b/zenoh_shm_path.patch
++ new file mode 100644
++ --- /dev/null
++ +++ b/zenoh_shm_path.patch
++ @@ -0,0 +1,52 @@
++ +diff --git a/commons/zenoh-shm/src/posix_shm/cleanup.rs b/commons/zenoh-shm/src/posix_shm/cleanup.rs
++ +--- a/commons/zenoh-shm/src/posix_shm/cleanup.rs
++ ++++ b/commons/zenoh-shm/src/posix_shm/cleanup.rs
++ +@@ -38,7 +38,7 @@
++ +         #[cfg(shm_external_lockfile)]
++ +         let shm_files = fs::read_dir(std::env::temp_dir())?;
++ +         #[cfg(not(shm_external_lockfile))]
++ +-        let shm_files = fs::read_dir("/dev/shm")?;
++ ++        let shm_files = fs::read_dir(shm::platform::shm_dir())?;
++ +
++ +        for segment_file in shm_files.filter_map(Result::ok).filter(|f| {
++ +            if let Some(ext) = f.path().extension() {
++ +diff --git a/commons/zenoh-shm/src/shm/unix.rs b/commons/zenoh-shm/src/shm/unix.rs
++ +--- a/commons/zenoh-shm/src/shm/unix.rs
++ ++++ b/commons/zenoh-shm/src/shm/unix.rs
++ + @@ -27,14 +27,35 @@
++ + use nix::{
++ +     fcntl::OFlag,
++ +     sys::{
++ +-        mman::{mlock, mmap, munmap, shm_open, shm_unlink, MapFlags, ProtFlags},
++ ++        mman::{mlock, mmap, munmap, MapFlags, ProtFlags},
++ +         stat::{fstat, Mode},
++ +     },
++ +     unistd::ftruncate,
++ + };
++ +
++ + use super::{SegmentCreateError, SegmentID, SegmentOpenError, ShmCreateResult, ShmOpenResult};
++ +
++ ++pub(crate) fn shm_dir() -> &'static std::path::Path {
++ ++    static SHM_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
++ ++    SHM_DIR.get_or_init(|| {
++ ++        std::env::var_os("ZENOH_SHM_PATH")
++ ++            .filter(|p| !p.is_empty())
++ ++            .unwrap_or_else(|| "/dev/shm".into())
++ ++            .into()
++ ++    })
++ ++}
++ ++
++ ++fn shm_open(name: &str, flags: OFlag, mode: Mode) -> nix::Result<OwnedFd> {
++ ++    let flags = flags | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
++ ++    let path = shm_dir().join(name.trim_start_matches('/'));
++ ++    let fd = nix::fcntl::open(&path, flags, mode)?;
++ ++    Ok(unsafe { std::os::fd::FromRawFd::from_raw_fd(fd) })
++ ++}
++ ++
++ ++fn shm_unlink(name: &str) -> std::io::Result<()> {
++ ++    std::fs::remove_file(shm_dir().join(name.trim_start_matches('/')))
++ ++}
++ ++
++ + pub struct SegmentImpl<ID: SegmentID> {
++ +     lock_fd: OwnedFd,
++ +     len: NonZeroUsize,
+diff --git a/tests/qnx_workflow/BUILD b/tests/qnx_workflow/BUILD
+index e3d0fc24..9636df33 100644
+--- a/tests/qnx_workflow/BUILD
++++ b/tests/qnx_workflow/BUILD
+@@ -21,6 +21,30 @@ cc_test(
+     ],
+ )
+ 
++cc_binary(
++    name = "qnx_tending_client",
++    srcs = ["qnx_tending_client.cc"],
++    deps = [
++        "//intrinsic_control/intrinsic/icon/actions:adio_info",
++        "//intrinsic_control/intrinsic/icon/actions:point_to_point_move_info",
++        "@intrinsic_apis//intrinsic/icon/actions:adio_cc_proto",
++        "//intrinsic_control/intrinsic/icon/cc_client:client",
++        "//intrinsic_control/intrinsic/icon/cc_client:condition",
++        "//intrinsic_control/intrinsic/icon/cc_client:operational_status",
++        "//intrinsic_control/intrinsic/icon/cc_client:session",
++        "//intrinsic_sdk/intrinsic/util/status:status_macros",
++        "@abseil-cpp//absl/flags:flag",
++        "@abseil-cpp//absl/flags:parse",
++        "@abseil-cpp//absl/status",
++        "@abseil-cpp//absl/status:statusor",
++        "@abseil-cpp//absl/strings",
++        "@abseil-cpp//absl/time",
++        "@com_github_grpc_grpc//:grpc++",
++        "@intrinsic_apis//intrinsic/icon/proto:part_status_cc_proto",
++        "@intrinsic_apis//intrinsic/icon/proto/v1:service_cc_grpc_proto",
++    ],
++)
++
+ cc_binary(
+     name = "qnx_realtime_privilege_probe",
+     srcs = ["qnx_realtime_privilege_probe.cc"],
+diff --git a/tests/qnx_workflow/qnx_tending_client.cc b/tests/qnx_workflow/qnx_tending_client.cc
+new file mode 100644
+index 00000000..501bb064
+--- /dev/null
++++ b/tests/qnx_workflow/qnx_tending_client.cc
+@@ -0,0 +1,234 @@
++// gRPC client for the QNX ICON server.
++//
++//   --mode=status  read-only: parts, operational status, action types.
++//   --mode=tend    runs a pick / load / return joint motion cycle on one arm
++//                  part. It COMMANDS MOTION: use only with simulated hardware.
++#include <array>
++#include <cmath>
++#include <cstdio>
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "absl/flags/flag.h"
++#include "absl/flags/parse.h"
++#include "absl/status/status.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/str_join.h"
++#include "absl/time/clock.h"
++#include "absl/time/time.h"
++#include "grpcpp/channel.h"
++#include "grpcpp/create_channel.h"
++#include "grpcpp/security/credentials.h"
++#include "intrinsic/icon/actions/adio.pb.h"
++#include "intrinsic/icon/actions/adio_info.h"
++#include "intrinsic/icon/actions/point_to_point_move_info.h"
++#include "intrinsic/icon/cc_client/client.h"
++#include "intrinsic/icon/cc_client/condition.h"
++#include "intrinsic/icon/cc_client/operational_status.h"
++#include "intrinsic/icon/cc_client/session.h"
++#include "intrinsic/icon/proto/part_status.pb.h"
++#include "intrinsic/icon/proto/v1/service.grpc.pb.h"
++#include "intrinsic/util/status/status_macros.h"
++
++ABSL_FLAG(std::string, server, "127.0.0.1:8128", "ICON server address.");
++ABSL_FLAG(std::string, mode, "status", "status or tend.");
++ABSL_FLAG(std::string, part, "arm", "Arm part used by --mode=tend.");
++ABSL_FLAG(std::string, io_part, "adio",
++          "Digital I/O part for gripper and vise; empty to skip I/O steps.");
++ABSL_FLAG(int, cycles, 1, "Number of tending cycles.");
++
++namespace {
++
++using ::intrinsic::icon::Client;
++using IconApi = ::intrinsic_proto::icon::v1::IconApi;
++
++constexpr double kPositionToleranceRad = 0.01;
++constexpr absl::Duration kMotionTimeout = absl::Seconds(30);
++
++// Indexes into the I/O part's "outputs" block; input i confirms output i.
++constexpr int kGripper = 0;
++constexpr int kVise = 1;
++
++struct IoStep {
++  int signal;
++  bool closed;
++};
++
++struct Waypoint {
++  const char* name;
++  std::vector<double> joints;   // UR5e joint angles in radians.
++  std::vector<IoStep> then = {};  // Applied after the waypoint is reached.
++};
++
++const std::vector<Waypoint>& TendingCycle() {
++  static const auto* cycle = new std::vector<Waypoint>{
++      {"home", {0.0, -1.57, 1.57, -1.57, -1.57, 0.0}},
++      {"above_infeed", {0.60, -1.40, 1.50, -1.67, -1.57, 0.0}},
++      {"pick", {0.60, -1.20, 1.65, -2.02, -1.57, 0.0}, {{kGripper, true}}},
++      {"retract", {0.60, -1.40, 1.50, -1.67, -1.57, 0.0}},
++      {"above_vise", {-0.70, -1.35, 1.45, -1.67, -1.57, 0.0}},
++      {"load",
++       {-0.70, -1.15, 1.55, -1.97, -1.57, 0.0},
++       {{kVise, true}, {kGripper, false}}},
++      {"clear_machine", {-0.70, -1.35, 1.45, -1.67, -1.57, 0.0}},
++      {"return_home", {0.0, -1.57, 1.57, -1.57, -1.57, 0.0}, {{kVise, false}}},
++  };
++  return *cycle;
++}
++
++std::shared_ptr<grpc::Channel> Connect() {
++  return grpc::CreateChannel(absl::GetFlag(FLAGS_server),
++                             grpc::InsecureChannelCredentials());
++}
++
++absl::Status PrintStatus(Client& client) {
++  INTR_ASSIGN_OR_RETURN(auto parts, client.ListParts());
++  std::printf("parts (%zu): %s\n", parts.size(),
++              absl::StrJoin(parts, ", ").c_str());
++  INTR_ASSIGN_OR_RETURN(auto status, client.GetOperationalStatus());
++  std::printf("operational status: %s\n",
++              intrinsic::icon::ToString(status).c_str());
++  INTR_ASSIGN_OR_RETURN(auto actions, client.ListActionSignatures());
++  std::printf("action types: %zu\n", actions.size());
++  INTR_ASSIGN_OR_RETURN(double speed, client.GetSpeedOverride());
++  std::printf("speed override: %.2f\n", speed);
++  return absl::OkStatus();
++}
++
++// Fails unless every sensed joint is within tolerance of `goal`.
++absl::Status CheckReached(Client& client, const std::string& part,
++                          const Waypoint& goal) {
++  INTR_ASSIGN_OR_RETURN(auto status, client.GetSinglePartStatus(part));
++  if (status.joint_states_size() != static_cast<int>(goal.joints.size())) {
++    return absl::FailedPreconditionError(
++        absl::StrCat("part reports ", status.joint_states_size(),
++                     " joints, expected ", goal.joints.size()));
++  }
++  double worst = 0;
++  for (int i = 0; i < status.joint_states_size(); ++i) {
++    const double sensed = status.joint_states(i).position_sensed();
++    // std::fmax ignores NaN, so reject non-finite readings explicitly.
++    if (!std::isfinite(sensed)) {
++      return absl::InternalError(absl::StrCat(
++          "waypoint ", goal.name, ": joint ", i, " position is not finite"));
++    }
++    worst = std::fmax(worst, std::fabs(sensed - goal.joints[i]));
++  }
++  std::printf("  reached %-14s worst joint error %.5f rad\n", goal.name, worst);
++  if (!(worst <= kPositionToleranceRad)) {
++    return absl::InternalError(
++        absl::StrCat("waypoint ", goal.name, " not reached"));
++  }
++  return absl::OkStatus();
++}
++
++// Runs one action and waits until `condition_name` becomes true.
++absl::Status RunUntil(intrinsic::icon::Session& session,
++                      intrinsic::icon::ActionDescriptor& descriptor,
++                      absl::string_view condition_name, int64_t reaction_id) {
++  const intrinsic::icon::ReactionHandle handle(reaction_id);
++  descriptor.WithReaction(
++      intrinsic::icon::ReactionDescriptor(
++          intrinsic::icon::IsTrue(condition_name))
++          .WithHandle(handle)
++          .WithWatcherOnCondition([] {}));
++  INTR_ASSIGN_OR_RETURN(auto action, session.AddAction(descriptor));
++  INTR_RETURN_IF_ERROR(session.StartAction(action));
++  INTR_RETURN_IF_ERROR(session.RunWatcherLoopUntilReaction(
++      handle, absl::Now() + kMotionTimeout));
++  // The finished watcher loop must be reset before the next action can wait.
++  return session.ResetWatcherLoopState();
++}
++
++using IoState = std::array<bool, 2>;  // Indexed by kGripper and kVise.
++
++// Commands all digital outputs to `state` and waits until every matching input
++// confirms it, so an unintended change of the other signal also fails.
++absl::Status SetAndConfirm(intrinsic::icon::Session& session,
++                           const std::string& io_part, const IoState& state,
++                           int64_t id) {
++  intrinsic::icon::ADIOActionInfo::FixedParams params;
++  auto& outputs = (*params.mutable_outputs()->mutable_digital_outputs())
++      ["outputs"];
++  auto& inputs = (*params.mutable_expectations()->mutable_digital_inputs())
++      ["inputs"];
++  for (int signal : {kGripper, kVise}) {
++    (*outputs.mutable_values_by_index())[signal] = state[signal];
++    (*inputs.mutable_values_by_index())[signal] = state[signal];
++  }
++  intrinsic::icon::ActionDescriptor action(
++      intrinsic::icon::ADIOActionInfo::kActionTypeName,
++      intrinsic::icon::ActionInstanceId(id), io_part);
++  action.WithFixedParams(params);
++  INTR_RETURN_IF_ERROR(RunUntil(
++      session, action, intrinsic::icon::ADIOActionInfo::kAllInputsMatch, id));
++  std::printf("  confirmed: gripper %s, vise %s\n",
++              state[kGripper] ? "closed" : "open",
++              state[kVise] ? "closed" : "open");
++  return absl::OkStatus();
++}
++
++absl::Status Tend(Client& client) {
++  const std::string part = absl::GetFlag(FLAGS_part);
++  const std::string io_part = absl::GetFlag(FLAGS_io_part);
++  std::vector<std::string> parts = {part};
++  if (!io_part.empty()) parts.push_back(io_part);
++  INTR_ASSIGN_OR_RETURN(auto session, intrinsic::icon::Session::Start(
++                                          IconApi::NewStub(Connect()), parts));
++  int64_t next_id = 1;
++  // Outputs keep their last value across sessions: start from both open.
++  IoState io_state = {false, false};
++  if (!io_part.empty()) {
++    INTR_RETURN_IF_ERROR(SetAndConfirm(*session, io_part, io_state, next_id++));
++  }
++  for (int cycle = 1; cycle <= absl::GetFlag(FLAGS_cycles); ++cycle) {
++    const absl::Time start = absl::Now();
++    std::printf("cycle %d\n", cycle);
++    for (const Waypoint& waypoint : TendingCycle()) {
++      const int64_t id = next_id++;
++      const std::vector<double> zero(waypoint.joints.size(), 0.0);
++      intrinsic::icon::ActionDescriptor move(
++          intrinsic::icon::PointToPointMoveInfo::kActionTypeName,
++          intrinsic::icon::ActionInstanceId(id), part);
++      move.WithFixedParams(intrinsic::icon::CreatePointToPointMoveFixedParams(
++          waypoint.joints, zero));
++      INTR_RETURN_IF_ERROR(RunUntil(
++          *session, move, intrinsic::icon::PointToPointMoveInfo::kIsSettled,
++          id));
++      INTR_RETURN_IF_ERROR(CheckReached(client, part, waypoint));
++      if (io_part.empty()) continue;
++      for (const IoStep& step : waypoint.then) {
++        io_state[step.signal] = step.closed;
++        INTR_RETURN_IF_ERROR(
++            SetAndConfirm(*session, io_part, io_state, next_id++));
++      }
++    }
++    std::printf("cycle %d complete in %.2f s\n", cycle,
++                absl::ToDoubleSeconds(absl::Now() - start));
++  }
++  return session->End();
++}
++
++absl::Status Run() {
++  Client client(IconApi::NewStub(Connect()));
++  INTR_RETURN_IF_ERROR(PrintStatus(client));
++  const std::string mode = absl::GetFlag(FLAGS_mode);
++  if (mode == "status") return absl::OkStatus();
++  if (mode == "tend") return Tend(client);
++  return absl::InvalidArgumentError("--mode must be status or tend");
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  absl::ParseCommandLine(argc, argv);
++  const absl::Status status = Run();
++  if (!status.ok()) {
++    std::printf("FAILED: %s\n", status.ToString().c_str());
++    return 1;
++  }
++  std::printf("OK\n");
++  return 0;
++}
+-- 
+2.34.1
+
